@@ -1,0 +1,20 @@
+[Unit]
+Description=The Loom Project background jobs (Medusa worker)
+After=network.target postgresql.service redis-server.service
+
+[Service]
+Type=simple
+User=theloomproject
+WorkingDirectory=/opt/theloomproject/app/apps/backend/.medusa/server
+EnvironmentFile=/opt/theloomproject/app/apps/backend/.medusa/server/.env
+Environment=NODE_ENV=production
+Environment=MEDUSA_WORKER_MODE=worker
+Environment=DISABLE_MEDUSA_ADMIN=true
+Environment=PORT=9101
+ExecStart=/usr/bin/node /opt/theloomproject/app/node_modules/@medusajs/cli/cli.js start
+Restart=always
+RestartSec=5
+MemoryMax=1000M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+[Unit]
+Description=The Loom Project storefront (Next.js)
+After=network.target theloomproject-backend.service
+
+[Service]
+Type=simple
+User=theloomproject
+WorkingDirectory=/opt/theloomproject/app/apps/storefront
+EnvironmentFile=/opt/theloomproject/app/apps/storefront/.env.local
+Environment=NODE_ENV=production
+# Finds Next.js wherever npm installed it (the app folder or the shared one).
+ExecStart=/opt/theloomproject/app/deploy/start-storefront.sh
+Restart=always
+RestartSec=5
+MemoryMax=1200M
+
+[Install]
+WantedBy=multi-user.target
