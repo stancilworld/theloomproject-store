@@ -114,10 +114,10 @@ fi
 say "Restarting the API and worker"
 systemctl restart theloomproject-backend theloomproject-worker
 for _ in $(seq 1 40); do
-  curl -sf http://127.0.0.1:9100/health >/dev/null && break
+  curl -sf http://127.0.0.1:9300/health >/dev/null && break
   sleep 3
 done
-if curl -sf http://127.0.0.1:9100/health >/dev/null; then
+if curl -sf http://127.0.0.1:9300/health >/dev/null; then
   say "Done. Check Settings → Payments & delivery in the admin: each key shows Connected."
 else
   fail "The API didn't come back. Run: journalctl -u theloomproject-backend -n 50"

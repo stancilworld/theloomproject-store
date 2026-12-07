@@ -187,7 +187,7 @@ For local testing only, `MARKETING_<NAME>_BASE` sends a platform to a stand-in s
 
 ## 10. Known limits
 
-- Multi-store: each store (The Loom Project, Stancil) is its own server, database and admin, so settings,
+- Multi-store: each store (The Loom Project, Stancil, The 64 Squares) is its own server, database and admin, so settings,
   keys and logs are separate by design; there is no shared multi-tenant admin.
 - Tag tests confirm the tag loads with that ID; Google and Meta don't confirm a browser ID is yours
   (check Realtime / Test events). GA4's API secret can't be checked by Google's debug endpoint.

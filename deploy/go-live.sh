@@ -64,7 +64,7 @@ if [ "$dns_ok" != yes ]; then
   A     @        $SERVER_IP
   A     www      $SERVER_IP   (or CNAME www -> $LIVE_DOMAIN)
   A     api      $SERVER_IP
-and delete any other A, AAAA or CNAME records for @, www and api (the old Vercel ones). Turn off
+and delete any other A, AAAA or CNAME records for @, www and api (for example from an old site). Turn off
 GoDaddy domain forwarding if it is on. Do not touch MX or TXT records (email).
 Changes can take 5-30 minutes to spread. Then run this again. Nothing was changed."
 fi
@@ -82,7 +82,7 @@ server {
   server_name $LIVE_DOMAIN;
 
   location / {
-    proxy_pass http://127.0.0.1:8100;
+    proxy_pass http://127.0.0.1:8300;
     proxy_http_version 1.1;
     proxy_set_header Host \$host;
     proxy_set_header X-Real-IP \$remote_addr;
@@ -106,19 +106,6 @@ server {
   server_name $LIVE_API $OLD_API;
   client_max_body_size 100m;
 
-  # Online play: games and arenas (deploy/systemd/theloomproject-game.service).
-  location /game/ {
-    proxy_pass http://127.0.0.1:9200;
-    proxy_http_version 1.1;
-    proxy_set_header Host \$host;
-    proxy_set_header X-Real-IP \$remote_addr;
-    proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-    proxy_set_header X-Forwarded-Proto \$scheme;
-    proxy_set_header Upgrade \$http_upgrade;
-    proxy_set_header Connection "upgrade";
-    proxy_read_timeout 3600s;
-  }
-
   location /static/ {
     alias $BASE/uploads/;
     expires 30d;
@@ -126,7 +113,7 @@ server {
   }
 
   location / {
-    proxy_pass http://127.0.0.1:9100;
+    proxy_pass http://127.0.0.1:9300;
     proxy_http_version 1.1;
     proxy_set_header Host \$host;
     proxy_set_header X-Real-IP \$remote_addr;

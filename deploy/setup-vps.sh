@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # One-time setup of The Loom Project store on an Ubuntu 24.04 VPS. Works on a fresh server and
-# on a server that already runs another store (Stancil): it only adds its own user, folder,
-# database, Redis database number, services and web server file, and never touches the
-# other store's.
+# on a server that already runs other stores (Stancil, The 64 Squares): it only adds its own
+# user, folder, database, Redis database number, ports, services and web server file, and
+# never touches the other stores'.
 #
 # Run as root from inside the cloned repository:
 #   OWNER_EMAIL=you@example.com bash /opt/theloomproject/app/deploy/setup-vps.sh
@@ -13,7 +13,7 @@ set -euo pipefail
 STORE_DOMAIN="${STORE_DOMAIN:-staging.theloomproject.in}"
 API_DOMAIN="${API_DOMAIN:-api-staging.theloomproject.in}"
 OWNER_EMAIL="${OWNER_EMAIL:-}"
-SUPPORT_EMAIL="${SUPPORT_EMAIL:-info@theloomproject.in}"
+SUPPORT_EMAIL="${SUPPORT_EMAIL:-hello@theloomproject.in}"
 SSL_EMAIL="${SSL_EMAIL:-}"
 
 BASE=/opt/theloomproject
@@ -22,8 +22,9 @@ SECRETS="$BASE/secrets.env"
 APP_USER=theloomproject
 DB_NAME=theloomproject
 DB_ROLE=theloomproject
-# Redis database 0 belongs to the first store on this server; this store uses its own.
-REDIS_DB=1
+# Redis databases 0 and 1 belong to the other stores on this server (Stancil, The 64
+# Squares); this store uses its own.
+REDIS_DB=2
 
 say() { printf "\n\033[1;34m==> %s\033[0m\n" "$*"; }
 die() { printf "\n\033[1;31mERROR: %s\033[0m\n" "$*" >&2; exit 1; }
@@ -50,7 +51,7 @@ if [ -z "$SSL_EMAIL" ] && [ -t 0 ]; then
   read -r -p "Email for SSL certificate expiry notices (press Enter to skip): " SSL_EMAIL || true
 fi
 
-say "Swap space (needed for builds on a 4 GB server)"
+say "Swap space (builds need room next to the other stores)"
 if swapon --show | grep -q .; then
   echo "Swap already set up: $(swapon --show --noheadings --bytes | awk '{s+=$3} END {printf "%.1f GB", s/1073741824}')"
 else
@@ -152,9 +153,9 @@ chown "$APP_USER:$APP_USER" "$APP/apps/backend/.env"
 say "Services"
 install -m 644 "$APP"/deploy/systemd/theloomproject-*.service /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable theloomproject-backend theloomproject-worker theloomproject-storefront theloomproject-game >/dev/null
+systemctl enable theloomproject-backend theloomproject-worker theloomproject-storefront >/dev/null
 
-say "Building the store (5-10 minutes; the other store stays up)"
+say "Building the store (5-10 minutes; the other stores stay up)"
 STORE_DOMAIN="$STORE_DOMAIN" API_DOMAIN="$API_DOMAIN" bash "$APP/deploy/build.sh"
 
 if [ ! -f "$BASE/.admin-created" ]; then

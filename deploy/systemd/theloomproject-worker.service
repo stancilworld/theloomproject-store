@@ -10,7 +10,7 @@ EnvironmentFile=/opt/theloomproject/app/apps/backend/.medusa/server/.env
 Environment=NODE_ENV=production
 Environment=MEDUSA_WORKER_MODE=worker
 Environment=DISABLE_MEDUSA_ADMIN=true
-Environment=PORT=9101
+Environment=PORT=9301
 ExecStart=/usr/bin/node /opt/theloomproject/app/node_modules/@medusajs/cli/cli.js start
 Restart=always
 RestartSec=5

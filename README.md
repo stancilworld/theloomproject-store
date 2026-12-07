@@ -1,33 +1,56 @@
 # The Loom Project store
 
-The Loom Project' ecommerce website: a **Medusa v2** commerce engine with a Shopify-like admin, and a **Next.js** storefront. It started as a copy of the Stancil store and shares its checkout, accounts, admin and deployment.
+The Loom Project's website and shop: woven furniture, lighting and objects. A **Medusa v2** commerce engine with its admin, and a **Next.js** storefront. It is built on the same store code as Stancil and The 64 Squares (checkout, accounts, admin, marketing and deployment), with its own design, pages and catalogue.
 
 ```
 apps/
   backend/      Medusa server + admin (http://localhost:9000, admin at /app)
   storefront/   Next.js website (http://localhost:8000)
-  game/         Online play server: live games and arena tournaments (Socket.IO, http://localhost:9200)
 ```
 
-## What is built so far
+## The website
+
+The layout and the way it moves follow gufram.it (a design-led furniture house), redrawn for The Loom Project: its own name, woven logo, words, pictures and colours. Nothing of Gufram's (logo, typeface, photos, texts) is used.
+
+| Page | What it does |
+| --- | --- |
+| Header box | Floating box at the top: menu, page title (the logo on hover), search with live results, bag. The menu holds the pages, **Ship to India ₹ / World $**, newsletter sign-up and account links. On split pages it moves into the side column |
+| Homepage | **Space**: the collection floating in depth, moved by scrolling, with the wordmark in the middle. **Grid**: every piece in square cells that cycle through colours on hover. The choice is remembered |
+| Cursor label | On computers, a label follows the pointer with the piece's name and designer (big words on designers and exhibitions) |
+| Shop | Category bar with counts, colour swatches, search results (`/shop?q=`), edge-to-edge grid |
+| Product | Pictures on the left (they change with the colour), side column with name, price, designer, year, colour and frame choices, description, rows that open full-page panels (dimensions, care, delivery, designer, exhibitions, questions, reviews) and a sticky **Add to bag** |
+| Bag | Slide-in bag panel and a bag page (tick what to buy now, save the rest for later) |
+| Checkout | India: pincode check, Cash on Delivery, Razorpay or PayU, prices with GST. Abroad: country list, prices in US dollars, shipping charge, Razorpay |
+| History | Chapters of the story; each opens over the page at its own address (`/history/<chapter>`) |
+| Designers, Exhibitions, News | Portrait wall, exhibition index with picture preview, news grid with topics; each with its own split page |
+| Contact, Help, Account, Saved | Contact details and form, help centre with search, account with orders, invite code and addresses, saved pieces |
+
+## What the store has
 
 | Area | Status |
 | --- | --- |
-| Store setup | India region, INR, prices include 18% GST (confirm the rate for HSN 9504), warehouse, free standard delivery |
-| Catalogue | Categories (Chess Sets, Boards, Pieces, Clocks, Books, Accessories), Colour and Material options, Signature Collection, 6 **sample** products |
-| Content | Homepage, About us, help pages, blog (The Loom Project Journal), menu and footer, all edited in the admin |
-| Checkout | Razorpay + Cash on Delivery, pincode check (Delhivery when its token is set), order emails via Resend, GST invoices, customer accounts (email code, password, Google) |
-| Admin | Staff roles (Admin / Moderator), activity log, scheduled publishing, mailbox, chat bot |
-| Keys | Razorpay, Resend, Google and Delhivery keys: the main admin (OWNER_EMAIL) enters them in Settings → Payments & delivery → Keys, or on the server with deploy/set-keys.sh |
-| Tournaments | Online and over-the-board events, free registration with a QR ticket (T64-XXXXXX), admin check-in and CSV export. Online events are always free to enter (Online Gaming Act 2025); paid entry is for offline events, paid at the venue |
-| Online play | /play hub: Play online (rated pairing by Glicko-2 rating, leaderboard), Play the computer (Stockfish in the browser, 8 levels, hint and takeback), Play a friend by link, Arena tournaments. Board: drag or click, legal-move dots, highlights, sounds, themes, move replay; games survive closed tabs (return banner, claim win if the opponent leaves); game history and rematch |
-| Social & profiles | Guests can play without an account (casual games). Profiles with picture, username, city and bio; XP levels (Pawn → Grandmaster); friends with requests, online status and direct challenges |
-| Fair play | Every rated game is checked with a chess engine (accuracy vs rating, engine match, average loss, even timing, leaving the game during own moves). Suspicious players appear in the admin under Fair play with the evidence; the admin clears, warns or bans (a ban refunds opponents' rating points). Nobody is banned automatically |
-| Next | Real products, then the Android and iOS apps |
+| Regions | **India**: rupees, prices include GST (18% set, see below), free delivery, Cash on Delivery + Razorpay + PayU. **International**: US dollars for 25 countries, flat shipping per order, Razorpay |
+| Catalogue | 7 categories, colours and frame options, 12 **sample** products with pictures for every colour (drawn for this store), prices in ₹ and $ |
+| Studio (admin) | Designers, exhibitions and History chapters, with a box on each product to link its designer and exhibitions |
+| Content | Homepage text, newsletter, menu and footer, help pages, news, contact page, pop-up, chat bot, pictures and icons, all edited in the admin |
+| Orders | Order emails (Resend), GST invoices for orders in rupees, abandoned-bag reminders, back-in-stock alerts, reviews with photos, invite codes for friends |
+| Accounts | Email code, password or Google sign-in; orders, addresses, account deletion |
+| Search engines | Page titles and descriptions (editable per address in the admin), sitemap, robots, redirects, real 404s, structured data (products, designers, articles, exhibitions, breadcrumbs, FAQ), Google Merchant / Meta product feed in ₹ (`/feeds/products.xml`) and $ (`?currency=usd`) |
+| Marketing | GA4, Meta, Google Ads, Microsoft Ads and others with consent (see `docs/marketing-integrations.md`), browser notifications |
+
+Sample content is marked as sample (in its text or with the `sample` tag) so it can be replaced in the admin: Products, Studio, Website.
+
+### To confirm before going live
+
+- **GST**: prices are set to include 18% GST. Confirm the rate for your products' HSN codes with your accountant and change it in the admin (Settings → Tax regions) if needed.
+- **Shipping abroad**: $120 per order is a placeholder (Settings → Locations & shipping → International). Customers pay their country's import duties on delivery.
+- **Razorpay abroad**: switch on international payments in your Razorpay account, or orders in dollars can't be paid. PayU takes rupees only, so it is offered in India only.
+- **Export invoices**: orders paid in dollars don't get the automatic GST invoice; issue those with your accountant (usually under a letter of undertaking).
+- **Domain**: `theloomproject.in` and `hello@theloomproject.in` are placeholders; change them in `deploy/setup-vps.sh`, `deploy/go-live.sh` and the admin if the real ones differ.
 
 ## Run it locally
 
-Needs Node 22+, PostgreSQL 15+ and Redis.
+Needs Node 22.22+, PostgreSQL 15+ and Redis.
 
 ```bash
 npm install
@@ -36,65 +59,62 @@ npm install
 cp apps/backend/.env.template apps/backend/.env      # then edit DATABASE_URL, OWNER_EMAIL etc.
 createdb theloomproject
 cd apps/backend
-npx medusa db:migrate                                 # also runs the first-time store setup
+npx medusa db:migrate                                 # also runs the first-time store setup and samples
 npx medusa user -e you@example.com -p 'a-strong-password'
 npm run dev                                           # http://localhost:9000/app
 
 # Storefront (new terminal)
 cd apps/storefront
 # .env.local needs MEDUSA_BACKEND_URL=http://localhost:9000 and the publishable key from
-# Admin > Settings > Publishable API Keys
+# Admin > Settings > Publishable API Keys ("The Loom Project Storefront")
 npm run dev                                           # http://localhost:8000
-
-# Online play (new terminal; uses the same database)
-cd apps/game
-DATABASE_URL=postgres://... STORE_CORS=http://localhost:8000 npm run dev   # http://localhost:9200
-# Two scripted players: npx tsx scripts/smoke.ts
 ```
 
 ## Deploying to the VPS
 
-The store runs on the same Hostinger VPS as Stancil (KVM 2: 2 CPU, 8 GB), fully separated from it:
+The store runs on the same Hostinger VPS as Stancil and The 64 Squares, fully separated from them:
 
-| | Stancil | The Loom Project |
-| --- | --- | --- |
-| Folder and Linux user | `/opt/stancil`, `stancil` | `/opt/theloomproject`, `theloomproject` |
-| Services | backend + worker + storefront | `theloomproject-backend`, `theloomproject-worker`, `theloomproject-storefront`, `theloomproject-game` |
-| Ports | 9000, 9001, 8000 | 9100, 9101, 8100, 9200 (play, served at https://api…/game/) |
-| Database | PostgreSQL `stancil` | PostgreSQL `theloomproject` |
-| Redis | database 0 | database 1 |
-| Web server file | `stancil.conf` | `theloomproject.conf` |
+| | Stancil | The 64 Squares | The Loom Project |
+| --- | --- | --- | --- |
+| Folder and Linux user | `/opt/stancil` | `/opt/the64squares` | `/opt/theloomproject`, `theloomproject` |
+| Ports | 9000, 9001, 8000 | 9100, 9101, 8100, 9200 | **9300** (API), **9301** (worker), **8300** (website) |
+| Database | `stancil` | `the64squares` | `theloomproject` |
+| Redis | database 0 | database 1 | **database 2** |
+| Services | | | `theloomproject-backend`, `theloomproject-worker`, `theloomproject-storefront` |
+| Web server file | `stancil.conf` | `the64squares.conf` | `theloomproject.conf` |
 
-Memory limits per service: backend 1.5 GB, worker 1 GB, storefront 1.2 GB. Builds run inside a 3.5 GB limit (deploy/build.sh) so a runaway build can never take memory from Stancil.
+Memory limits per service: backend 1.5 GB, worker 1 GB, website 1.2 GB (limits, not reservations). Builds run inside a 3 GB limit so a build can never take memory from the other stores. With three stores on a KVM 2 (8 GB), watch `free -h` after the first week; KVM 4 gives room to grow.
 
-First time (as root on the server, after adding a deploy key for this repo on GitHub as `/root/.ssh/loom_deploy`):
+First time, as root on the server (after creating the private repository `stancilworld/theloomproject-store` on GitHub, pushing this code to it, and adding a deploy key for it on the server as `/root/.ssh/loom_deploy`):
 
 ```bash
 git clone git@github.com:stancilworld/theloomproject-store.git /opt/theloomproject/app
 OWNER_EMAIL=you@example.com SSL_EMAIL=you@example.com bash /opt/theloomproject/app/deploy/setup-vps.sh
 ```
 
-It runs first on staging addresses (https://staging.theloomproject.in, admin at https://api-staging.theloomproject.in/app), which need A records pointing at the server. It prints the admin password at the end.
+It runs first on staging addresses (https://staging.theloomproject.in, admin at https://api-staging.theloomproject.in/app; search engines are told not to index staging), which need A records pointing at the server. It prints the admin password at the end.
 
 - Go live on theloomproject.in: `bash /opt/theloomproject/app/deploy/go-live.sh`
 - Update after pushing to GitHub: `bash /opt/theloomproject/app/deploy/update.sh`
-- Keys: `bash /opt/theloomproject/app/deploy/set-keys.sh`
-- Logs: `journalctl -u theloomproject-backend -f` (same for the worker, storefront and game)
+- Keys (Razorpay, PayU, Resend, Google, Delhivery): in the admin under Settings → Payments & delivery → Keys, or `bash /opt/theloomproject/app/deploy/set-keys.sh`
+- Logs: `journalctl -u theloomproject-backend -f` (same for the worker and storefront)
 - Uploaded images: `/opt/theloomproject/uploads`
-- Backups (nightly, 14 days): `/opt/theloomproject/backups`
+- Backups (nightly, 14 days): `/opt/theloomproject/backups`; off-site copies: `deploy/offsite-backup.sh`
 - Secrets: `/opt/theloomproject/secrets.env` (root only)
 
 ## Custom code map
 
 | Path | What it is |
 | --- | --- |
-| `apps/backend/src/modules/content` | Page content blocks, help pages, chat and mailbox records |
-| `apps/backend/src/modules/blog` | Blog posts |
-| `apps/backend/src/modules/newsletter` | Newsletter subscribers |
-| `apps/backend/src/modules/razorpay`, `resend`, `otp-auth`, `google-auth` | Payments, email, sign-in |
+| `apps/backend/src/modules/studio` | Designers, exhibitions and History chapters (with links to products) |
+| `apps/backend/src/modules/content`, `news`, `newsletter`, `review`, `seo`, `marketing` | Page content and help pages, news, subscribers, reviews, search settings, marketing |
+| `apps/backend/src/modules/razorpay`, `payu`, `resend`, `otp-auth`, `google-auth` | Payments, email, sign-in |
 | `apps/backend/src/workflows/*` | Create / update / delete logic with automatic rollback |
 | `apps/backend/src/api/store/*`, `api/admin/*` | Public and admin routes |
-| `apps/backend/src/admin/*` | Admin pages and widgets |
-| `apps/backend/src/migration-scripts/initial-data-seed.ts` | First-run store setup and sample data |
-| `apps/storefront/src/lib/data.ts` | All storefront data fetching (cached) |
-| `apps/storefront/src/lib/cart.ts` | Cart server actions |
+| `apps/backend/src/admin/*` | Admin pages (Studio, Website, Content…) and widgets |
+| `apps/backend/src/data/sample-catalog.ts` | The sample products, designers, exhibitions, chapters and news |
+| `apps/backend/src/migration-scripts/` | First-run store setup (`initial-data-seed.ts`) and one-time data changes |
+| `apps/storefront/src/components/loom/*` | The website's own pieces: header box (`shell.tsx`), Space, Grid, cursor label, galleries, panels |
+| `apps/storefront/src/app/globals.css` | The design system (black hairlines, square corners, Jost) |
+| `apps/storefront/src/lib/data.ts` | All storefront data fetching (cached about a minute) |
+| `apps/storefront/src/lib/region.ts`, `cart.ts`, `checkout.ts` | Ship-to region, bag and checkout server actions |
