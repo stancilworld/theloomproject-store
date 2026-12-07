@@ -8,8 +8,8 @@ export type HelpLink = { handle: string; title: string; href: string; about: str
 export type HelpGroup = { title: string; links: HelpLink[] }
 
 const GROUPS: { title: string; handles: string[] }[] = [
-  { title: "Orders and delivery", handles: ["faqs", "delivery", "shipping", "returns-and-warranty", "returns", "payments"] },
-  { title: "Playing chess here", handles: ["playing-guide", "chess-rules", "tournament-rules", "fair-play"] },
+  { title: "Orders and delivery", handles: ["faqs", "delivery", "shipping", "international-shipping", "returns-and-warranty", "returns", "payments"] },
+  { title: "Pieces and care", handles: ["care", "materials", "custom-orders", "trade"] },
   { title: "Account and policies", handles: ["delete-account", "privacy", "terms", "cookies"] },
 ]
 
@@ -17,7 +17,7 @@ const GROUPS: { title: string; handles: string[] }[] = [
 const HIDDEN = new Set(["contact"])
 
 // Not in the admin: written into the website.
-const BUILT_IN: HelpLink[] = [{ handle: "delete-account", title: "Delete your account", href: "/help/delete-account", about: "How to delete your account on the website or in the app, and what happens to your data." }]
+const BUILT_IN: HelpLink[] = [{ handle: "delete-account", title: "Delete your account", href: "/help/delete-account", about: "How to delete your account, and what happens to your data." }]
 
 export const aboutOf = (page: SitePage, max = 120) => {
   const { intro, sections } = sectionsOf(bodyHtml(page.body))

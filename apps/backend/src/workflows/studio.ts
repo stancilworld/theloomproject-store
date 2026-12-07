@@ -128,8 +128,8 @@ const assertFreeHandle = async (service: Service, kind: Kind, handle: string | u
   }
 }
 
-const createItemStep = createStep(
-  "studio-create-item",
+const createStudioItemStep = createStep(
+  "create-studio-item",
   async (input: { kind: Kind; data: Record<string, any> }, { container }) => {
     const service = container.resolve<Service>(STUDIO_MODULE)
     const data = prepare(input.kind, input.data)
@@ -144,8 +144,8 @@ const createItemStep = createStep(
   }
 )
 
-const updateItemStep = createStep(
-  "studio-update-item",
+const updateStudioItemStep = createStep(
+  "update-studio-item",
   async (input: { kind: Kind; id: string; data: Record<string, any> }, { container }) => {
     const service = container.resolve<Service>(STUDIO_MODULE)
     const previous = await service[NAMES[input.kind].retrieve](input.id)
@@ -162,8 +162,8 @@ const updateItemStep = createStep(
   }
 )
 
-const deleteItemStep = createStep(
-  "studio-delete-item",
+const deleteStudioItemStep = createStep(
+  "delete-studio-item",
   async (input: { kind: Kind; id: string }, { container }) => {
     const service = container.resolve<Service>(STUDIO_MODULE)
     await service[NAMES[input.kind].softDelete](input.id)
@@ -176,16 +176,16 @@ const deleteItemStep = createStep(
   }
 )
 
-export const createStudioItemWorkflow = createWorkflow("studio-create-item", (input: { kind: Kind; data: Record<string, any> }) => {
-  return new WorkflowResponse(createItemStep(input))
+export const createStudioItemWorkflow = createWorkflow("create-studio-item", (input: { kind: Kind; data: Record<string, any> }) => {
+  return new WorkflowResponse(createStudioItemStep(input))
 })
 
-export const updateStudioItemWorkflow = createWorkflow("studio-update-item", (input: { kind: Kind; id: string; data: Record<string, any> }) => {
-  return new WorkflowResponse(updateItemStep(input))
+export const updateStudioItemWorkflow = createWorkflow("update-studio-item", (input: { kind: Kind; id: string; data: Record<string, any> }) => {
+  return new WorkflowResponse(updateStudioItemStep(input))
 })
 
-export const deleteStudioItemWorkflow = createWorkflow("studio-delete-item", (input: { kind: Kind; id: string }) => {
-  return new WorkflowResponse(deleteItemStep(input))
+export const deleteStudioItemWorkflow = createWorkflow("delete-studio-item", (input: { kind: Kind; id: string }) => {
+  return new WorkflowResponse(deleteStudioItemStep(input))
 })
 
 // ---------------------------------------------------------------- a product's designer and exhibitions

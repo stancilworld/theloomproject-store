@@ -70,8 +70,8 @@ function Words({ text }: { text: string }) {
   )
 }
 
-const chip = "rounded-full border border-rule bg-white px-4 py-[9px] text-[14px] font-medium leading-none hover:bg-chalk disabled:opacity-50"
-const box = "h-[44px] w-full rounded-full border border-rule bg-white px-4 text-[15px] outline-none placeholder:text-black/50 focus:shadow-[0_2px_8px_rgba(0,0,0,0.12)]"
+const chip = " border border-black bg-white px-4 py-[9px] text-[14px] font-medium leading-none hover:bg-chalk disabled:opacity-50"
+const box = "h-[44px] w-full border border-black bg-white px-4 text-[15px] outline-none placeholder:text-black/50 focus:"
 
 const never = () => () => {}
 type Kept = { session: string; msgs: Msg[]; at: number }
@@ -212,11 +212,13 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
           role="dialog"
           aria-label={`Chat with ${config.name}`}
           data-chat-panel
-          className="chat-pop fixed inset-0 z-[60] flex flex-col bg-white [&>*:not(img):not(video)]:relative [&>*:not(img):not(video)]:z-[1] sm:inset-auto sm:bottom-[100px] sm:right-5 sm:h-[min(640px,calc(100dvh-130px))] sm:w-[400px] sm:rounded-xl sm:border sm:border-black sm:shadow-[0_24px_60px_rgba(0,0,0,0.18)]"
+          className={`chat-pop fixed inset-0 z-[60] flex flex-col bg-white [&>*:not(img):not(video)]:relative [&>*:not(img):not(video)]:z-[1] sm:inset-auto sm:right-[var(--edge)] sm:w-[400px] sm:border sm:border-black ${
+            /^\/products\//.test(path) ? "sm:bottom-[164px] sm:h-[min(600px,calc(100dvh-190px))]" : "sm:bottom-[calc(var(--edge)+56px)] sm:h-[min(640px,calc(100dvh-130px))]"
+          }`}
         >
           {/* Header: big hello on a fresh chat, a slim bar once talking. */}
           <div
-            className={`relative z-[1] shrink-0 bg-ink text-white sm:rounded-t-xl ${fresh ? "px-6 pb-6 pt-5" : "flex items-center gap-3 border-b border-white/15 px-4 py-3"}`}
+            className={`relative z-[1] shrink-0 bg-ink text-white ${fresh ? "px-6 pb-6 pt-5" : "flex items-center gap-3 border-b border-white/15 px-4 py-3"}`}
           >
             {fresh ? (
               <>
@@ -232,7 +234,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
               <>
                 <Sticker size="sm" />
                 <p className="min-w-0 flex-1 truncate pt-1 font-display text-[22px] leading-tight">{config.name}</p>
-                <button type="button" onClick={startOver} className="rounded-full px-3 py-1.5 text-[13px] font-medium hover:bg-white/10">
+                <button type="button" onClick={startOver} className=" px-3 py-1.5 text-[13px] font-medium hover:bg-white/10">
                   Start over
                 </button>
                 <HeaderButtons onClose={close} />
@@ -248,7 +250,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
                     key={q.id}
                     type="button"
                     onClick={() => quick(q)}
-                    className="group flex min-h-[92px] flex-col items-start justify-between gap-2 rounded-xl border border-rule bg-white p-3.5 text-left text-[15px] font-medium leading-tight transition-colors hover:bg-chalk focus-visible:bg-ink text-white focus-visible:outline-none"
+                    className="group flex min-h-[92px] flex-col items-start justify-between gap-2 border border-black bg-white p-3.5 text-left text-[15px] font-medium leading-tight transition-colors hover:bg-chalk focus-visible:bg-ink text-white focus-visible:outline-none"
                   >
                     <QuickIcon action={q.action} />
                     {q.label}
@@ -263,7 +265,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
               if (m.role === "user") {
                 return (
                   <div key={m.id} className={`flex justify-end ${firstOfTurn ? "mt-1" : ""}`}>
-                    <p className="max-w-[80%] whitespace-pre-wrap break-words rounded-xl rounded-br-[6px] bg-black px-4 py-2.5 text-[15px] leading-[22px] text-white">{m.text}</p>
+                    <p className="max-w-[80%] whitespace-pre-wrap break-words bg-black px-4 py-2.5 text-[15px] leading-[22px] text-white">{m.text}</p>
                   </div>
                 )
               }
@@ -290,9 +292,9 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
                         <Link
                           key={p.handle}
                           href={`/products/${p.handle}`}
-                          className="w-[148px] shrink-0 rounded-xl border border-rule bg-white p-2 transition-transform hover:-translate-y-0.5"
+                          className="w-[148px] shrink-0 border border-black bg-white p-2 transition-transform hover:-translate-y-0.5"
                         >
-                          <span className="relative block aspect-[232/211] w-full overflow-hidden rounded-xl bg-placeholder">
+                          <span className="relative block aspect-[232/211] w-full overflow-hidden bg-placeholder">
                             {p.thumbnail && <Image src={p.thumbnail} alt="" fill sizes="148px" className="object-cover" />}
                           </span>
                           <span className="mt-2 block truncate px-1 text-[14px] font-medium">{p.title}</span>
@@ -307,9 +309,9 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
             {busy && (
               <div className="flex items-end gap-2" aria-label="Typing">
                 <Sticker size="xs" />
-                <span className="flex gap-1 rounded-xl rounded-bl-[6px] border border-rule bg-white px-4 py-3.5">
+                <span className="flex gap-1 border border-black bg-white px-4 py-3.5">
                   {[0, 1, 2].map((i) => (
-                    <span key={i} className="h-[7px] w-[7px] animate-bounce rounded-full bg-black motion-reduce:animate-none" style={{ animationDelay: `${i * 150}ms` }} />
+                    <span key={i} className="h-[7px] w-[7px] animate-bounce bg-black motion-reduce:animate-none" style={{ animationDelay: `${i * 150}ms` }} />
                   ))}
                 </span>
               </div>
@@ -365,7 +367,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
               ask(text)
             }}
           >
-            <div className="flex items-center gap-1 rounded-full border border-rule bg-white p-1 pl-4 focus-within:shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+            <div className="flex items-center gap-1 border border-black bg-white p-1 pl-4">
               <label htmlFor="chat-input" className="sr-only">
                 Your question
               </label>
@@ -383,7 +385,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
                 type="submit"
                 aria-label="Send"
                 disabled={!text.trim() || busy}
-                className="flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full bg-black text-white transition-colors disabled:bg-pill disabled:text-black/30"
+                className="flex h-[40px] w-[40px] shrink-0 items-center justify-center bg-black text-white transition-colors disabled:bg-pill disabled:text-black/30"
               >
                 <SendIcon className="h-[19px] w-[19px]" />
               </button>
@@ -393,7 +395,8 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
       )}
 
       {/* Closed: a quiet "Need help?" button (no character), like the rest of the site. */}
-      <div className={`fixed bottom-4 right-4 z-[55] sm:bottom-5 sm:right-5 ${open ? "max-sm:hidden" : ""}`}>
+      {/* On product pages it sits above the Add to bag box. */}
+      <div className={`fixed right-[var(--edge)] z-[55] ${/^\/products\//.test(path) ? "bottom-[108px]" : "bottom-[var(--edge)]"} ${open ? "max-sm:hidden" : ""}`}>
         <button
           ref={launcher}
           type="button"
@@ -401,8 +404,8 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
           aria-label={open ? "Close chat" : config.launcher_label ? undefined : `Chat with ${config.name}`}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className={`flex h-[52px] items-center justify-center gap-2 rounded-full bg-black text-white shadow-[0_8px_24px_rgba(0,0,0,0.18)] transition-transform hover:-translate-y-0.5 ${
-            open || !config.launcher_label ? "w-[52px]" : "pl-4 pr-5"
+          className={`flex h-[44px] items-center justify-center gap-2 border border-black bg-black text-white hover:bg-white hover:text-black ${
+            open || !config.launcher_label ? "w-[44px]" : "pl-3 pr-4"
           }`}
         >
           {open ? (
@@ -410,7 +413,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
           ) : (
             <>
               <ChatIcon className="h-[24px] w-[24px]" />
-              {config.launcher_label && <span className="text-[15px] font-medium">{config.launcher_label}</span>}
+              {config.launcher_label && <span className="caps">{config.launcher_label}</span>}
             </>
           )}
         </button>
@@ -419,12 +422,12 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
   )
 }
 
-// The logo in a round white sticker.
+// The woven mark, in a small square.
 function Sticker({ size }: { size: "sm" | "xs" }) {
   const box = size === "sm" ? "h-[42px] w-[42px]" : "h-[30px] w-[30px]"
   return (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-rule bg-white ${box}`}>
-      <Image src="/brand/logo-header.png" alt="" width={64} height={64} className="h-[78%] w-[78%] object-contain" />
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center overflow-hidden border border-black bg-white ${box}`}>
+      <Image src="/icon.png" alt="" width={64} height={64} className="h-full w-full object-cover" />
     </span>
   )
 }
@@ -435,7 +438,7 @@ function HeaderButtons({ onClose }: { onClose: () => void }) {
       type="button"
       aria-label="Close chat"
       onClick={onClose}
-      className="flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full border border-rule bg-white hover:bg-black hover:text-white"
+      className="flex h-[36px] w-[36px] shrink-0 items-center justify-center border border-black bg-white hover:bg-black hover:text-white"
     >
       <CloseIcon className="h-[16px] w-[16px]" />
     </button>
@@ -479,7 +482,7 @@ function QuickIcon({ action }: { action: ChatbotConfig["quick"][number]["action"
 
 function Bubble({ children }: { children: React.ReactNode }) {
   return (
-    <p className="max-w-[calc(100%-44px)] whitespace-pre-wrap break-words rounded-xl rounded-bl-[6px] border border-rule bg-white px-4 py-2.5 text-[15px] leading-[22px]">
+    <p className="max-w-[calc(100%-44px)] whitespace-pre-wrap break-words border border-black bg-white px-4 py-2.5 text-[15px] leading-[22px]">
       {children}
     </p>
   )
@@ -491,14 +494,14 @@ const STEP_LABEL: Record<string, string> = { placed: "Placed", packed: "Packed",
 function OrderCard({ o }: { o: ChatOrder }) {
   const at = STEPS.indexOf(o.step)
   return (
-    <div data-chat-order className="min-w-0 flex-1 rounded-xl border border-rule bg-white p-4 shadow-[0_2px_8px_rgba(0,0,0,0.12)]">
+    <div data-chat-order className="min-w-0 flex-1 border border-black bg-white p-4">
       <p className="text-[13px] text-muted">Order #{o.display_id}</p>
       <p className="mt-0.5 text-[16px] font-semibold">{o.step_text}</p>
       {o.step !== "canceled" && (
         <ol className="mt-3 grid grid-cols-4 gap-1" aria-label="Progress">
           {STEPS.map((s, i) => (
             <li key={s} className="flex flex-col gap-1">
-              <span className={`h-[7px] rounded-full border border-black ${i <= at ? "bg-ink" : "bg-white"}`} />
+              <span className={`h-[7px] border border-black ${i <= at ? "bg-ink" : "bg-white"}`} />
               <span className={`text-[11px] ${i <= at ? "font-medium" : "text-muted"}`}>{STEP_LABEL[s]}</span>
             </li>
           ))}
@@ -536,7 +539,7 @@ function TrackForm({ session, onDone, onCancel }: { session: () => string; onDon
   return (
     <form
       data-chat-track
-      className="ml-[38px] flex flex-col gap-2 rounded-xl border border-rule bg-white p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.12)]"
+      className="ml-[38px] flex flex-col gap-2 border border-black bg-white p-3.5"
       onSubmit={async (e) => {
         e.preventDefault()
         setBusy(true)
@@ -570,7 +573,7 @@ function TrackForm({ session, onDone, onCancel }: { session: () => string; onDon
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy || !order.trim() || !contact.trim()} className="h-[44px] flex-1 rounded-full bg-black text-[15px] font-semibold text-white disabled:opacity-40">
+        <button type="submit" disabled={busy || !order.trim() || !contact.trim()} className="h-[44px] flex-1 bg-black text-[15px] font-semibold text-white disabled:opacity-40">
           {busy ? "Checking…" : "Check my order"}
         </button>
         <button type="button" onClick={onCancel} className={chip}>
@@ -606,7 +609,7 @@ function MessageForm({ session, intro, lastQuestion, onDone, onCancel }: { sessi
   return (
     <form
       data-chat-message
-      className="ml-[38px] flex flex-col gap-2 rounded-xl border border-rule bg-white p-3.5 shadow-[0_2px_8px_rgba(0,0,0,0.12)]"
+      className="ml-[38px] flex flex-col gap-2 border border-black bg-white p-3.5"
       onSubmit={async (e) => {
         e.preventDefault()
         setBusy(true)
@@ -638,7 +641,7 @@ function MessageForm({ session, intro, lastQuestion, onDone, onCancel }: { sessi
         id="chat-message"
         rows={3}
         maxLength={3000}
-        className={`w-full rounded-xl border border-rule bg-white px-4 py-2.5 text-[14px] outline-none placeholder:text-black/50 focus:ring-2 focus:ring-black/20 ${errors.message ? "border-red-600" : ""}`}
+        className={`w-full border border-black bg-white px-4 py-2.5 text-[14px] outline-none placeholder:text-black/50 focus:ring-2 focus:ring-black/20 ${errors.message ? "border-red-600" : ""}`}
         placeholder="Your question"
         value={v.message}
         onChange={(e) => setV({ ...v, message: e.target.value })}
@@ -652,7 +655,7 @@ function MessageForm({ session, intro, lastQuestion, onDone, onCancel }: { sessi
         </p>
       )}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="h-[44px] flex-1 rounded-full bg-black text-[15px] font-semibold text-white disabled:opacity-40">
+        <button type="submit" disabled={busy} className="h-[44px] flex-1 bg-black text-[15px] font-semibold text-white disabled:opacity-40">
           {busy ? "Sending…" : "Send to the team"}
         </button>
         <button type="button" onClick={onCancel} className={chip}>

@@ -1,25 +1,14 @@
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
+import { Suspense } from "react"
 import { ContactForm } from "@/components/contact-form"
-import { ClockIcon, InfoIcon, InstagramIcon, LinkIcon, MailIcon, PhoneIcon, PinIcon, WhatsAppIcon } from "@/components/icons"
-import { PlaceholderPage } from "@/components/placeholder-page"
-import { getContactPage } from "@/lib/data"
-import type { ContactPanelItem } from "@/lib/types"
+import { ArrowUpRight } from "@/components/loom/icons"
+import { getContactPage, getSiteIcons } from "@/lib/data"
 import { seoMetadata } from "@/lib/seo"
+import type { ContactPanelItem } from "@/lib/types"
 
 export const generateMetadata = (): Promise<Metadata> =>
-  seoMetadata({ path: "/contact", title: "Contact", description: "Get in touch with The Loom Project: email, WhatsApp or send us a message." })
-
-const ICONS: Record<ContactPanelItem["type"], (p: { className?: string }) => ReactNode> = {
-  email: MailIcon,
-  phone: PhoneIcon,
-  whatsapp: WhatsAppIcon,
-  instagram: InstagramIcon,
-  hours: ClockIcon,
-  address: PinIcon,
-  link: LinkIcon,
-  text: InfoIcon,
-}
+  seoMetadata({ path: "/contact", title: "Contact", description: "Write to The Loom Project: questions about a piece, custom sizes and colours, delivery, trade and press." })
 
 const digits = (v: string) => {
   const d = v.replace(/\D/g, "")
@@ -36,95 +25,70 @@ const instagram = (v: string) => {
   return { href: `https://www.instagram.com/${handle}`, text: `@${handle}` }
 }
 
+// One line of the contact details: a label in small capitals, then the address, number or
+// link (a row with an arrow for the ones that open something).
 function PanelItem({ item }: { item: ContactPanelItem }) {
-  const Icon = ICONS[item.type]
   const v = item.value.trim()
+  const row = (href: string, text: ReactNode, external = false) => (
+    <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="flex items-center justify-between gap-4 py-3 hover:underline">
+      <span className="min-w-0 break-words text-[17px] font-semibold">{text}</span>
+      <ArrowUpRight />
+    </a>
+  )
   let body: ReactNode
-  if (item.type === "email") {
-    body = (
-      <a href={`mailto:${v}`} className="break-all text-[18px] underline-offset-4 hover:underline">
-        {v}
-      </a>
-    )
-  } else if (item.type === "phone") {
-    body = (
-      <a href={`tel:+${digits(v)}`} className="text-[18px] underline-offset-4 hover:underline">
-        {v}
-      </a>
-    )
-  } else if (item.type === "whatsapp") {
-    const text = item.message.trim() ? `?text=${encodeURIComponent(item.message.trim())}` : ""
-    body = (
-      <a
-        href={`https://wa.me/${digits(v)}${text}`}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-1 inline-flex h-[46px] items-center gap-[10px] rounded-sm bg-[#25d366] px-6 text-[16px] font-semibold text-white hover:bg-[#1ebe5a]"
-      >
-        <WhatsAppIcon className="h-[20px] w-[20px]" />
-        {item.button_label || "Chat on WhatsApp"}
-      </a>
-    )
-  } else if (item.type === "instagram") {
+  if (item.type === "email") body = row(`mailto:${v}`, v)
+  else if (item.type === "phone") body = row(`tel:+${digits(v)}`, v)
+  else if (item.type === "whatsapp") body = row(`https://wa.me/${digits(v)}${item.message.trim() ? `?text=${encodeURIComponent(item.message.trim())}` : ""}`, item.button_label || "Chat on WhatsApp", true)
+  else if (item.type === "instagram") {
     const ig = instagram(v)
-    body = (
-      <a href={ig.href} target="_blank" rel="noopener noreferrer" className="text-[18px] underline-offset-4 hover:underline">
-        {ig.text} ↗
-      </a>
-    )
-  } else if (item.type === "link") {
-    const external = /^https?:\/\//i.test(v)
-    body = (
-      <a
-        href={v}
-        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        className="mt-1 btn btn-outline"
-      >
-        {item.button_label || "Open"}
-      </a>
-    )
-  } else {
-    body = <p className="whitespace-pre-line text-[17px] leading-[27px]">{v}</p>
-  }
+    body = row(ig.href, ig.text, true)
+  } else if (item.type === "link") body = row(v, item.button_label || "Open", /^https?:\/\//i.test(v))
+  else body = <p className="whitespace-pre-line py-3 text-[14px] leading-[1.5]">{v}</p>
   return (
-    <li className="flex flex-col gap-[8px]">
-      {item.label && (
-        <span className="flex items-center gap-[8px] text-[13px] font-medium text-muted">
-          <Icon className="h-[18px] w-[18px]" />
-          {item.label}
-        </span>
-      )}
-      <div>{body}</div>
+    <li className="border-b border-black">
+      {item.label && <span className="caps block pt-3 text-black/50">{item.label}</span>}
+      {body}
     </li>
   )
 }
 
-export default async function ContactPage() {
-  const page = await getContactPage()
-  if (!page) {
-    return <PlaceholderPage title="Say hello" text="Our contact details are on their way." />
-  }
+async function Contact({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [page, icons, sp] = await Promise.all([getContactPage(), getSiteIcons(), searchParams])
+  const about = typeof sp.about === "string" ? sp.about.slice(0, 120) : null
+  const picture = icons["contact.picture"] || "/samples/contact-studio.webp"
   return (
-    <div className="mx-auto mb-[96px] max-w-[1440px] px-5 pt-[48px] lg:mb-[150px] lg:px-[128px] lg:pt-[63px]">
-      <h1 className="font-display h-page">{page.title}</h1>
-      {page.intro && <p className="mt-[16px] max-w-[760px] text-[17px] leading-[27px] lg:mt-[20px] lg:text-[20px] lg:leading-[31px]">{page.intro}</p>}
-      <div className="mt-[40px] grid grid-cols-1 gap-[24px] lg:mt-[56px] lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-[40px]">
-        {page.panel.length > 0 && (
-          <section aria-labelledby="contact-panel" className="self-start rounded-md bg-pill px-[28px] py-[32px] lg:px-[40px] lg:py-[44px]">
-            <h2 id="contact-panel" className="font-display h-section">
+    <div className="lp-split">
+      <section className="lp-split-media overflow-hidden bg-chalk" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={picture} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+      </section>
+      <aside className="lp-split-side">
+        <h1 className="text-[44px] font-bold uppercase leading-[0.9] tracking-[-0.035em] lg:text-[64px]">{page?.title || "Contact"}</h1>
+        {page?.intro && <p className="mt-4 text-[15px] leading-[1.45]">{page.intro}</p>}
+        {page && page.panel.length > 0 && (
+          <section aria-labelledby="contact-panel" className="mt-8">
+            <h2 id="contact-panel" className="caps border-b border-black pb-2">
               {page.panel_title}
             </h2>
-            <ul className="mt-[28px] flex flex-col gap-[26px]">
+            <ul>
               {page.panel.map((i) => (
                 <PanelItem key={i.id} item={i} />
               ))}
             </ul>
           </section>
         )}
-        <section aria-label="Send us a message" className="rounded-md border border-black px-[22px] py-[30px] lg:px-[48px] lg:py-[44px]">
-          <ContactForm page={page} />
+        <section aria-label="Send us a message" className="mt-10">
+          {page ? <ContactForm page={page} about={about} /> : <p className="text-[14px]">Our contact details are on their way.</p>}
         </section>
-      </div>
+      </aside>
     </div>
+  )
+}
+
+export default function ContactPage(props: PageProps<"/contact">) {
+  return (
+    <Suspense fallback={<div className="h-svh" />}>
+      <Contact searchParams={props.searchParams} />
+    </Suspense>
   )
 }

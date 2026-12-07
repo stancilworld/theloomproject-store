@@ -6,7 +6,11 @@ import { sdk } from "./medusa"
 import { previewHeaders } from "./preview"
 import type {
   Category,
+  Chapter,
   ChatbotConfig,
+  Designer,
+  Exhibition,
+  StudioCredit,
   ContactPage,
   ContentBlock,
   NewsArticle,
@@ -22,12 +26,13 @@ import type {
 // All store data is cached for about a minute ("minutes" profile), so edits made in
 // the admin appear on the website within a minute or two without a redeploy.
 
-export async function getRegion(): Promise<HttpTypes.StoreRegion | null> {
+// The region for a currency: "inr" (India) or "usd" (International).
+export async function getRegion(currency: string = "inr"): Promise<HttpTypes.StoreRegion | null> {
   "use cache"
   cacheLife("minutes")
   cacheTag("regions")
-  const { regions } = await sdk.store.region.list({ limit: 10 })
-  return regions.find((r) => r.currency_code === "inr") ?? regions[0] ?? null
+  const { regions } = await sdk.store.region.list({ limit: 10, fields: "id,name,currency_code,*countries" })
+  return regions.find((r) => r.currency_code === currency) ?? regions.find((r) => r.currency_code === "inr") ?? regions[0] ?? null
 }
 
 export async function getContent(page = "home"): Promise<ContentBlock[]> {
@@ -80,19 +85,20 @@ export const isOnSale = (p: HttpTypes.StoreProduct) =>
 const unique = (values: (string | undefined)[]) =>
   [...new Set(values.filter((v): v is string => !!v))]
 
-// Every published product, shaped for product cards and filters. The catalogue is
-// small (under 100 products), so filtering happens in code after one request.
-export async function getProductCards(): Promise<ProductCard[]> {
+// Every published product, shaped for product cards and filters, priced in one region's
+// currency. The catalogue is small (under a few hundred products), so filtering happens in
+// code after one request.
+export async function getProductCards(currency: string = "inr"): Promise<ProductCard[]> {
   "use cache"
   cacheLife("minutes")
   cacheTag("products")
-  const [region, ratings] = await Promise.all([getRegion(), getReviewSummaries()])
+  const [region, ratings] = await Promise.all([getRegion(currency), getReviewSummaries()])
 
   const { products } = await sdk.store.product.list({
     region_id: region?.id,
-    limit: 200,
+    limit: 300,
     fields:
-      "id,title,handle,thumbnail,created_at,+metadata,*images,*categories,*variants.calculated_price,*variants.options,*variants.options.option,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder",
+      "id,title,subtitle,handle,thumbnail,created_at,+metadata,*images,*categories,*collection,*variants.images,*variants.calculated_price,*variants.options,*variants.options.option,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder",
   })
 
   return [...products].sort(byShopOrder).map((p) => {
@@ -100,11 +106,30 @@ export async function getProductCards(): Promise<ProductCard[]> {
     const prices = variants
       .map((v) => v.calculated_price?.calculated_amount)
       .filter((n): n is number => typeof n === "number")
+    // One hero picture per colour (in the order the colours are listed), for Space and Grid.
+    const byColour = new Map<string, string>()
+    for (const v of variants) {
+      const colour = optionValue(v, "Colour") ?? ""
+      const img = ((v as { images?: { url: string; rank?: number }[] }).images ?? []).slice().sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0))[0]
+      if (img && !byColour.has(colour)) byColour.set(colour, img.url)
+    }
+    const thumbnail = p.thumbnail ?? p.images?.[0]?.url ?? null
+    const images = byColour.size
+      ? [...byColour].map(([colour, url]) => ({ colour: colour || null, url }))
+      : thumbnail
+        ? [{ colour: null, url: thumbnail }]
+        : []
+    const meta = (p.metadata ?? {}) as Record<string, unknown>
     return {
       id: p.id,
       title: p.title,
+      subtitle: p.subtitle ?? null,
       handle: p.handle,
-      thumbnail: p.thumbnail ?? p.images?.[0]?.url ?? null,
+      thumbnail,
+      images,
+      year: typeof meta.year === "number" ? meta.year : null,
+      currency: region?.currency_code ?? currency,
+      collection: p.collection ? { title: p.collection.title, handle: p.collection.handle } : null,
       price: prices.length ? Math.min(...prices) : null,
       maxPrice: prices.length ? Math.max(...prices) : null,
       colours: unique(variants.map((v) => optionValue(v, "Colour"))),
@@ -123,18 +148,19 @@ export async function getProductCards(): Promise<ProductCard[]> {
 }
 
 export async function getProduct(
-  handle: string
+  handle: string,
+  currency: string = "inr"
 ): Promise<HttpTypes.StoreProduct | null> {
   "use cache"
   cacheLife("minutes")
   cacheTag("products")
-  const region = await getRegion()
+  const region = await getRegion(currency)
   const { products } = await sdk.store.product.list({
     handle,
     region_id: region?.id,
     limit: 1,
     fields:
-      "*images,*categories,*collection,*options,*options.values,*variants.images,*variants.calculated_price,*variants.options,*variants.options.option,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+metadata,+material,+length,+width,+height,+weight",
+      "*images,*categories,*collection,*tags,*options,*options.values,*variants.images,*variants.calculated_price,*variants.options,*variants.options.option,+variants.inventory_quantity,+variants.manage_inventory,+variants.allow_backorder,+metadata,+subtitle,+material,+length,+width,+height,+weight",
   })
   return products[0] ?? null
 }
@@ -347,45 +373,39 @@ export type SiteNavigation = {
   }
 }
 
-// Same as what the designs show; used if the admin can't be reached.
+// Used if the admin can't be reached (the same as the admin's defaults).
 export const FALLBACK_NAVIGATION: SiteNavigation = {
-  experience: { home: "shop", show_switch: true },
+  experience: { home: "shop", show_switch: false },
   menu: {
     categories_label: "Shop",
     all_label: "All products",
-    about_label: "About",
+    about_label: "Studio",
     about_links: [
-      { label: "About us", href: "/about" },
-      { label: "The Loom Project Journal", href: "/blog" },
+      { label: "History", href: "/history" },
+      { label: "Designers", href: "/designers" },
+      { label: "Exhibitions", href: "/exhibitions" },
+      { label: "News", href: "/news" },
     ],
-    extra_links: [
-      { label: "Play", href: "/play" },
-      { label: "Tournaments", href: "/tournaments" },
-    ],
+    extra_links: [{ label: "Contact", href: "/contact" }],
   },
   footer: {
-    tagline: "Chess sets, boards and clocks, made in India.",
+    tagline: "Woven furniture, made by hand.",
     col1_title: "Shop",
     col1_links: [
       { label: "All products", href: "/shop" },
-      { label: "About us", href: "/about" },
+      { label: "Designers", href: "/designers" },
       { label: "Contact", href: "/contact" },
     ],
     col2_title: "Help",
     col2_links: [
       { label: "Delivery", href: "/help/delivery" },
       { label: "Returns & warranty", href: "/help/returns-and-warranty" },
+      { label: "Care", href: "/help/care" },
       { label: "FAQs", href: "/help/faqs" },
       { label: "Privacy", href: "/help/privacy", same_line: true },
       { label: "Terms", href: "/help/terms", same_line: true },
     ],
-    socials: {
-      facebook: "",
-      instagram: "",
-      linkedin: "",
-      youtube: "",
-      whatsapp: "",
-    },
+    socials: { facebook: "", instagram: "", linkedin: "", youtube: "", whatsapp: "" },
   },
   announcement: { enabled: false, text: "", link_label: "", href: "", colour: "black", starts_at: null, ends_at: null, dismissible: true },
 }
@@ -446,7 +466,6 @@ export type SiteFeatures = {
   share_buttons: { enabled: boolean }
   push: { enabled: boolean; prompt_after_seconds: number }
   business_profile: { enabled: boolean; url: string; label: string }
-  opening_trainer?: { enabled: boolean }
 }
 // If the store can't be reached, promotional extras stay off.
 const FEATURES_OFF: SiteFeatures = {
@@ -536,5 +555,68 @@ export async function getProductReviews(productId: string): Promise<{ summary: R
     return await sdk.client.fetch(`/store/reviews?product_id=${encodeURIComponent(productId)}`)
   } catch {
     return { summary: { count: 0, average: 0, stars: [0, 0, 0, 0, 0] }, reviews: [] }
+  }
+}
+
+// ---------------------------------------------------------------- designers, exhibitions, history
+
+// { [product id]: designer and exhibitions } for the whole catalogue.
+export async function getStudioMap(): Promise<Record<string, StudioCredit>> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag("studio")
+  try {
+    return (await sdk.client.fetch<{ products: Record<string, StudioCredit> }>("/store/studio/products")).products ?? {}
+  } catch {
+    return {}
+  }
+}
+
+export async function getDesigners(): Promise<Designer[]> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag("studio")
+  try {
+    return (await sdk.client.fetch<{ designers: Designer[] }>("/store/designers")).designers ?? []
+  } catch {
+    return []
+  }
+}
+
+export async function getDesigner(handle: string): Promise<Designer | null> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag("studio")
+  const res = await orNull(sdk.client.fetch<{ designer: Designer }>(`/store/designers/${encodeURIComponent(handle)}`))
+  return res?.designer ?? null
+}
+
+export async function getExhibitions(): Promise<Exhibition[]> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag("studio")
+  try {
+    return (await sdk.client.fetch<{ exhibitions: Exhibition[] }>("/store/exhibitions")).exhibitions ?? []
+  } catch {
+    return []
+  }
+}
+
+export async function getExhibition(handle: string): Promise<Exhibition | null> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag("studio")
+  const res = await orNull(sdk.client.fetch<{ exhibition: Exhibition }>(`/store/exhibitions/${encodeURIComponent(handle)}`))
+  return res?.exhibition ?? null
+}
+
+export async function getChapters(): Promise<Chapter[]> {
+  "use cache"
+  cacheLife("minutes")
+  cacheTag("studio")
+  try {
+    return (await sdk.client.fetch<{ chapters: Chapter[] }>("/store/chapters")).chapters ?? []
+  } catch {
+    return []
   }
 }

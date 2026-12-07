@@ -38,6 +38,7 @@ export const ORDER_FIELDS = [
   "shipping_address.province",
   "shipping_address.postal_code",
   "shipping_address.phone",
+  "shipping_address.country_code",
   "fulfillments.id",
   "fulfillments.created_at",
   "fulfillments.shipped_at",

@@ -15,6 +15,8 @@
 
 # next.js
 /.next/
+# Build folders used while deploying (deploy/build.sh) and for local checks.
+/.next-*/
 # Local production test builds (NEXT_DIST_DIR=.next-check)
 /.next-check/
 /out/

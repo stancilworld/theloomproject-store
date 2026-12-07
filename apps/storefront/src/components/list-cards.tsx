@@ -8,9 +8,8 @@ import { notifyCartChanged } from "@/lib/cart-events"
 import { formatPrice } from "@/lib/format"
 import { useList } from "@/lib/list"
 import { getListCards, type ListCard } from "@/lib/list-actions"
-import { FillMedia } from "./media"
 
-// Loads product details for everything on the visitor's list.
+// Loads product details for everything the visitor saved.
 export function useListCards() {
   const { items, ready } = useList()
   const [cards, setCards] = useState<ListCard[] | null>(null)
@@ -33,7 +32,7 @@ export function useListCards() {
   return cards
 }
 
-// "Add to Cart": moves a list item into the cart (or opens the product to pick options).
+// "Add to bag": moves a saved piece into the bag (or opens the product to choose a version).
 export function useTossIn() {
   const list = useList()
   const router = useRouter()
@@ -60,53 +59,61 @@ export function useTossIn() {
   return { toss, busy }
 }
 
-export function ListCardView({
-  card,
-  size = "lg",
-  onToss,
-  busy,
-}: {
-  card: ListCard
-  size?: "lg" | "sm"
-  onToss: () => void
-  busy: boolean
-}) {
+// A saved piece as a square cell of the grid, with "Add to bag" and a cross to forget it.
+export function ListCell({ card, onToss, busy }: { card: ListCard; onToss: () => void; busy: boolean }) {
   const list = useList()
-  const lg = size === "lg"
   const href = `/products/${card.handle}`
   return (
-    <article className={`flex shrink-0 flex-col items-center text-center ${lg ? "" : "w-[150px] snap-start lg:w-[230px]"}`}>
-      <div className="relative w-full">
-        <Link
-          href={href}
-          className={`relative block w-full overflow-hidden bg-placeholder ${lg ? "aspect-[301/369] rounded-md lg:rounded-md" : "aspect-square rounded-md lg:rounded-md"}`}
-        >
-          {card.thumbnail && (
-            <FillMedia src={card.thumbnail} alt={card.title} sizes={lg ? "(min-width: 1024px) 301px, 45vw" : "230px"} />
-          )}
-        </Link>
-        <button
-          type="button"
-          aria-label={`Remove ${card.title} from Wishlist`}
-          onClick={() => list.remove(card.productId, card.variantId)}
-          className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-sm bg-white/90 text-[18px] leading-none shadow-sm hover:bg-white"
-        >
-          ×
-        </button>
-      </div>
-      <h3 className={lg ? "mt-[8px] text-[18px] font-medium leading-tight lg:text-[24px]" : "mt-[10px] text-[15px] font-medium leading-tight lg:text-[20px]"}>
-        <Link href={href}>{card.title}</Link>
-      </h3>
-      {card.variantTitle && <p className="text-[13px] text-black/60 lg:text-[15px]">{card.variantTitle}</p>}
-      <p className={lg ? "text-[18px] text-muted lg:text-[24px]" : "text-[15px] text-muted lg:text-[20px]"}>{formatPrice(card.price)}</p>
+    <article className="lp-cell group">
+      <Link href={href} aria-label={card.title} className="absolute inset-0">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {card.thumbnail && <img src={card.thumbnail} alt="" data-on="" className="lp-cell-img" />}
+      </Link>
       <button
         type="button"
-        onClick={onToss}
-        disabled={!card.inStock || busy}
-        className={`mt-[10px] inline-flex items-center justify-center rounded-sm bg-black text-white hover:bg-amber hover:text-black disabled:opacity-50 ${lg ? "h-[39px] w-[170px] text-[16px]" : "h-[34px] w-[130px] text-[14px] lg:h-[39px] lg:w-[170px] lg:text-[16px]"}`}
+        aria-label={`Remove ${card.title} from Saved`}
+        onClick={() => list.remove(card.productId, card.variantId)}
+        className="lp-square absolute right-2 top-2 z-10 h-8 w-8 text-[18px] leading-none"
       >
-        {!card.inStock ? "Sold out" : busy ? "Adding..." : card.variantId ? "Add to Cart" : "Choose options"}
+        ×
       </button>
+      <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-2 p-2.5">
+        <div className="min-w-0">
+          <p className="truncate text-[14px] font-bold uppercase leading-tight">{card.title}</p>
+          <p className="caps truncate text-black/60">{[card.variantTitle, formatPrice(card.price, card.currency)].filter(Boolean).join(" · ")}</p>
+        </div>
+        <button type="button" onClick={onToss} disabled={!card.inStock || busy} className="caps h-8 shrink-0 border border-black bg-white px-2.5 hover:bg-black hover:text-white disabled:opacity-50">
+          {!card.inStock ? "Sold out" : busy ? "…" : card.variantId ? "Add to bag" : "Choose"}
+        </button>
+      </div>
     </article>
+  )
+}
+
+// Under the bag: the pieces saved for later, in one row.
+export function ListStrip() {
+  const cards = useListCards()
+  const { toss, busy } = useTossIn()
+  if (!cards?.length) {
+    return null
+  }
+  return (
+    <section className="mt-16" aria-labelledby="saved-strip">
+      <div className="flex items-baseline justify-between border-b border-black pb-2">
+        <h2 id="saved-strip" className="text-[22px] font-bold uppercase tracking-[-0.02em]">
+          Saved for later
+        </h2>
+        <Link href="/list" className="caps underline underline-offset-4">
+          See all
+        </Link>
+      </div>
+      <div className="flex snap-x overflow-x-auto border-l border-black [scrollbar-width:none]">
+        {cards.map((c) => (
+          <div key={c.productId + (c.variantId ?? "")} className="w-[230px] shrink-0 snap-start lg:w-[280px]">
+            <ListCell card={c} onToss={() => toss(c)} busy={busy === c.productId + c.variantId} />
+          </div>
+        ))}
+      </div>
+    </section>
   )
 }

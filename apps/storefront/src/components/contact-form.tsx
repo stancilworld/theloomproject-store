@@ -2,19 +2,25 @@
 
 import { useState } from "react"
 import type { ContactField, ContactPage } from "@/lib/types"
-import { SendIcon } from "./icons"
 import { track } from "@/lib/tracking/engine"
 
 // The Contact page form. Its questions are set in the admin (Website → Contact page).
 type Value = string | boolean | string[]
 
 const box =
-  "w-full rounded-md border border-rule bg-white px-4 text-[15px] outline-none placeholder:text-muted focus:border-black lg:text-[16px]"
+  "w-full border border-black bg-white px-3 text-[14px] outline-none placeholder:text-black/35 focus:shadow-[inset_0_0_0_1px_#000]"
 
 const empty = (f: ContactField): Value => (f.type === "checkbox" ? false : f.type === "checkboxes" ? [] : "")
 
-export function ContactForm({ page }: { page: ContactPage }) {
-  const [values, setValues] = useState<Record<string, Value>>(() => Object.fromEntries(page.fields.map((f) => [f.id, empty(f)])))
+// `about`: the piece the visitor asked about (the product page's "Ask about this piece"),
+// written at the start of the first message box.
+export function ContactForm({ page, about = null }: { page: ContactPage; about?: string | null }) {
+  const [values, setValues] = useState<Record<string, Value>>(() => {
+    const start: Record<string, Value> = Object.fromEntries(page.fields.map((f) => [f.id, empty(f)]))
+    const box = page.fields.find((f) => f.type === "textarea")
+    if (about && box) start[box.id] = `About: ${about}\n\n`
+    return start
+  })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle")
   const [message, setMessage] = useState("")
@@ -67,16 +73,16 @@ export function ContactForm({ page }: { page: ContactPage }) {
 
   if (state === "sent") {
     return (
-      <div data-contact-sent className="flex min-h-[320px] flex-col items-start justify-center" role="status">
-        <h2 className="font-display h-section">{page.success_title || "Thank you!"}</h2>
-        <p className="mt-4 max-w-[520px] text-[17px] leading-[27px]">{page.success_text}</p>
+      <div data-contact-sent className="flex min-h-[240px] flex-col items-start justify-center" role="status">
+        <h2 className="text-[26px] font-bold uppercase leading-none tracking-[-0.02em]">{page.success_title || "Thank you"}</h2>
+        <p className="mt-3 max-w-[520px] text-[14px] leading-[1.5]">{page.success_text}</p>
         <button
           type="button"
           onClick={() => {
             setValues(Object.fromEntries(page.fields.map((f) => [f.id, empty(f)])))
             setState("idle")
           }}
-          className="mt-8 btn btn-outline"
+          className="btn btn-outline mt-6"
         >
           Send another message
         </button>
@@ -86,7 +92,7 @@ export function ContactForm({ page }: { page: ContactPage }) {
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col">
-      {page.form_title && <h2 className="font-display h-section">{page.form_title}</h2>}
+      {page.form_title && <h2 className="border-b border-black pb-2 text-[22px] font-bold uppercase tracking-[-0.02em]">{page.form_title}</h2>}
       {/* Robots fill this in; people never see it. */}
       <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
         <label>
@@ -94,22 +100,21 @@ export function ContactForm({ page }: { page: ContactPage }) {
           <input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} name="website" />
         </label>
       </div>
-      <div className="mt-[28px] grid grid-cols-1 gap-x-5 gap-y-[22px] md:grid-cols-2">
+      <div className="mt-5 grid grid-cols-1 gap-x-4 gap-y-5 md:grid-cols-2">
         {page.fields.map((f) => (
           <Question key={f.id} f={f} value={values[f.id]} error={errors[f.id]} onChange={(v) => set(f.id, v)} />
         ))}
       </div>
       {message && (
-        <p role="alert" className="mt-6 text-[15px] text-red-700">
+        <p role="alert" className="mt-5 text-[13px] font-medium text-love">
           {message}
         </p>
       )}
       <button
         type="submit"
         disabled={state === "sending"}
-        className="mt-[30px] flex h-[52px] w-full items-center justify-center gap-3 rounded-md bg-black text-[17px] font-semibold text-white hover:bg-amber hover:text-black disabled:opacity-60 lg:h-[58px] lg:text-[18px]"
+        className="btn btn-solid mt-6 h-[52px] w-full disabled:opacity-60"
       >
-        <SendIcon className="h-[20px] w-[20px]" />
         {state === "sending" ? "Sending…" : page.submit_label}
       </button>
     </form>
@@ -120,22 +125,22 @@ function Question({ f, value, error, onChange }: { f: ContactField; value: Value
   const id = `cf-${f.id}`
   const span = f.width === "half" ? "" : "md:col-span-2"
   const label = (
-    <span className="px-1 text-[14px] font-medium lg:text-[15px]">
+    <span className="caps">
       {f.label}
       {f.required && <span aria-hidden="true"> *</span>}
     </span>
   )
   const note = error ? (
-    <span id={`${id}-note`} className="px-1 text-[13px] text-red-700">
+    <span id={`${id}-note`} className="text-[12px] font-medium text-love">
       {error}
     </span>
   ) : f.help && f.type !== "checkbox" ? (
-    <span id={`${id}-note`} className="px-1 text-[13px] text-black/60">
+    <span id={`${id}-note`} className="text-[12px] text-black/60">
       {f.help}
     </span>
   ) : null
   const aria = { "aria-invalid": !!error, "aria-describedby": error || f.help ? `${id}-note` : undefined, required: f.required }
-  const red = error ? "border-red-600" : ""
+  const red = error ? "border-love" : ""
 
   if (f.type === "checkbox") {
     return (
@@ -143,12 +148,12 @@ function Question({ f, value, error, onChange }: { f: ContactField; value: Value
         <label className="flex cursor-pointer items-start gap-3">
           <input id={id} type="checkbox" className="peer sr-only" checked={value === true} onChange={(e) => onChange(e.target.checked)} {...aria} />
           <Tick on={value === true} error={!!error} square />
-          <span className="text-[15px] leading-[22px]">
+          <span className="text-[13px] leading-[1.45]">
             {f.help || f.label}
             {f.required && <span aria-hidden="true"> *</span>}
           </span>
         </label>
-        {error && <span className="px-1 text-[13px] text-red-700">{error}</span>}
+        {error && <span className="text-[12px] font-medium text-love">{error}</span>}
       </div>
     )
   }
@@ -163,7 +168,7 @@ function Question({ f, value, error, onChange }: { f: ContactField; value: Value
           {f.options.map((o) => {
             const on = many ? list.includes(o) : value === o
             return (
-              <label key={o} className="flex cursor-pointer items-center gap-[10px] text-[15px]">
+              <label key={o} className="flex cursor-pointer items-center gap-[10px] text-[13px]">
                 <input
                   type={many ? "checkbox" : "radio"}
                   name={id}
@@ -193,7 +198,7 @@ function Question({ f, value, error, onChange }: { f: ContactField; value: Value
           value={String(value)}
           maxLength={5000}
           onChange={(e) => onChange(e.target.value)}
-          className={`min-h-[140px] w-full rounded-md border border-black bg-white px-5 py-4 text-[15px] leading-[24px] outline-none placeholder:text-black/50 focus:ring-2 focus:ring-black/20 lg:text-[16px] ${red}`}
+          className={`min-h-[140px] w-full border border-black bg-white px-3 py-2.5 text-[14px] leading-[1.5] outline-none placeholder:text-black/35 focus:shadow-[inset_0_0_0_1px_#000] ${red}`}
           {...aria}
         />
       ) : f.type === "select" ? (
@@ -201,7 +206,7 @@ function Question({ f, value, error, onChange }: { f: ContactField; value: Value
           id={id}
           value={String(value)}
           onChange={(e) => onChange(e.target.value)}
-          className={`${box} h-[50px] appearance-none bg-[length:12px] bg-[right_20px_center] bg-no-repeat pr-12 ${value ? "" : "text-black/55"} ${red}`}
+          className={`${box} h-[46px] appearance-none bg-[length:12px] bg-[right_14px_center] bg-no-repeat pr-10 ${value ? "" : "text-black/55"} ${red}`}
           style={{
             backgroundImage:
               "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E\")",
@@ -225,7 +230,7 @@ function Question({ f, value, error, onChange }: { f: ContactField; value: Value
           value={String(value)}
           maxLength={300}
           onChange={(e) => onChange(e.target.value)}
-          className={`${box} h-[50px] ${red}`}
+          className={`${box} h-[46px] ${red}`}
           {...aria}
         />
       )}
@@ -234,14 +239,12 @@ function Question({ f, value, error, onChange }: { f: ContactField; value: Value
   )
 }
 
-// Round (pick one) or square (tick) marker in The Loom Project black outline style.
+// The pick-one and tick markers: square boxes with a black hairline.
 function Tick({ on, error, square }: { on: boolean; error: boolean; square?: boolean }) {
   return (
     <span
       aria-hidden="true"
-      className={`mt-[1px] flex h-[20px] w-[20px] shrink-0 items-center justify-center border peer-focus-visible:ring-2 peer-focus-visible:ring-black/30 ${
-        square ? "rounded-[6px]" : "rounded-full"
-      } ${error ? "border-red-600" : "border-black"} ${on && square ? "bg-black" : "bg-white"}`}
+      className={`mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center border peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-black ${error ? "border-love" : "border-black"} ${on && square ? "bg-black" : "bg-white"}`}
     >
       {on &&
         (square ? (
@@ -249,7 +252,7 @@ function Tick({ on, error, square }: { on: boolean; error: boolean; square?: boo
             <path d="M1 5l3.5 3.5L11 1.5" />
           </svg>
         ) : (
-          <span className="h-[10px] w-[10px] rounded-full bg-black" />
+          <span className="h-[8px] w-[8px] bg-black" />
         ))}
     </span>
   )

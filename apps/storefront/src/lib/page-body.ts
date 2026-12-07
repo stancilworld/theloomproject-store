@@ -133,3 +133,16 @@ export const withHeadingIds = (html: string, level: number) => {
   const used = new Set<string>()
   return html.replace(new RegExp(`<h${level}([^>]*)>([\\s\\S]*?)</h${level}>`, "gi"), (_, attrs: string, inner: string) => `<h${level}${attrs.replace(/\sid="[^"]*"/, "")} id="${slugId(inner, used)}">${inner}</h${level}>`)
 }
+
+// A short plain-text line from text written in the admin (HTML or light formatting): for
+// excerpts, page descriptions and the side columns' summaries.
+export const excerpt = (text: string, max = 160) => {
+  const plain = (isHtml(text) ? plainText(text) : text)
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/[*_#>`]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+  if (plain.length <= max) return plain
+  const cut = plain.slice(0, max - 1)
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max * 0.6))}…`
+}

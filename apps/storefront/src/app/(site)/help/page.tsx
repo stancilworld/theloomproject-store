@@ -9,7 +9,7 @@ import { bodyHtml, isFaqPage, plainText, sectionsOf } from "@/lib/page-body"
 import { seoMetadata } from "@/lib/seo"
 
 export const generateMetadata = (): Promise<Metadata> =>
-  seoMetadata({ path: "/help", title: "Help centre", description: "Answers about orders, delivery, returns, playing chess online, tournaments and your account at The Loom Project." })
+  seoMetadata({ path: "/help", title: "Help centre", description: "Answers about orders, delivery in India and abroad, returns, caring for woven furniture, and your account at The Loom Project." })
 
 async function HelpHome() {
   const pages = await getHelpPages()
@@ -23,38 +23,36 @@ async function HelpHome() {
     const faq = isFaqPage(p.handle, sections)
     for (const s of sections) entries.push({ title: s.title, href: `/help/${p.handle}#${s.id}`, where: faq ? p.title : `In ${p.title}`, text: plainText(s.html).slice(0, 600) })
   }
-  entries.push({ title: "Delete your account", href: "/help/delete-account", where: "Help page", text: "delete account remove data app website" })
+  entries.push({ title: "Delete your account", href: "/help/delete-account", where: "Help page", text: "delete account remove data" })
   entries.push({ title: "Contact us", href: "/contact", where: "Email, WhatsApp or a message", text: "contact email phone whatsapp support" })
 
   const faqs = pages.find((p) => p.handle === "faqs")
   const popular = faqs ? sectionsOf(bodyHtml(faqs.body)).sections.slice(0, 6) : []
 
   return (
-    <div className="mb-[96px] lg:mb-[140px]">
-      <section className="bg-[#111] text-white">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-start gap-7 px-5 py-[52px] lg:px-[96px] lg:py-[84px]">
-          <div>
-            <h1 className="font-display h-page">How can we help?</h1>
-            <p className="mt-3 max-w-[560px] text-[17px] leading-[27px] text-white/70 lg:text-[19px]">Answers about your orders, playing on The Loom Project, and your account.</p>
-          </div>
-          <HelpSearch entries={entries} />
+    <div className="mx-auto max-w-[1360px] px-[var(--edge)] pb-28 pt-[calc(var(--header-h)+var(--edge)*2+28px)] lg:pt-[calc(var(--header-h)+var(--edge)*2+48px)]">
+      <section className="flex flex-col items-start gap-6 border-b border-black pb-8">
+        <div>
+          <h1 className="text-[44px] font-bold uppercase leading-[0.9] tracking-[-0.035em] lg:text-[72px]">How can we help?</h1>
+          <p className="mt-3 max-w-[560px] text-[15px] leading-[1.45] text-black/70">Answers about your order, delivery in India and abroad, caring for your pieces, and your account.</p>
         </div>
+        <HelpSearch entries={entries} />
       </section>
 
-      <div className="mx-auto max-w-[1440px] px-5 lg:px-[96px]">
-        <div className="mt-12 grid gap-x-10 gap-y-12 md:grid-cols-2 lg:mt-16 xl:grid-cols-3">
+      <div>
+        <div className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((g) => (
             <section key={g.title} aria-labelledby={`g-${g.title}`}>
-              <h2 id={`g-${g.title}`} className="font-display h-sub border-b-2 border-ink pb-3">
+              <h2 id={`g-${g.title}`} className="border-b border-black pb-2 text-[20px] font-bold uppercase tracking-[-0.02em]">
                 {g.title}
               </h2>
               <ul>
                 {g.links.map((l) => (
-                  <li key={l.handle} className="border-b border-rule">
+                  <li key={l.handle} className="border-b border-black">
                     <Link href={l.href} className="group flex items-start justify-between gap-4 py-4">
                       <span className="min-w-0">
-                        <span className="block text-[17px] font-semibold leading-snug group-hover:underline group-hover:decoration-amber group-hover:decoration-2 group-hover:underline-offset-4">{l.title}</span>
-                        {l.about && <span className="mt-1 line-clamp-2 block text-[14px] leading-[21px] text-muted">{l.about}</span>}
+                        <span className="block text-[15px] font-bold uppercase leading-snug group-hover:underline group-hover:underline-offset-4">{l.title}</span>
+                        {l.about && <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-black/60">{l.about}</span>}
                       </span>
                       <svg viewBox="0 0 16 16" className="mt-1 h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                         <path d="m6 3 5 5-5 5" />
@@ -69,13 +67,13 @@ async function HelpHome() {
 
         {popular.length > 0 && (
           <section aria-labelledby="popular" className="mt-16 lg:mt-20">
-            <h2 id="popular" className="font-display h-section">
+            <h2 id="popular" className="border-b border-black pb-2 text-[22px] font-bold uppercase tracking-[-0.02em]">
               Common questions
             </h2>
-            <ul className="mt-6 grid gap-x-10 md:grid-cols-2">
+            <ul className="grid gap-x-10 md:grid-cols-2">
               {popular.map((s) => (
-                <li key={s.id} className="border-b border-rule">
-                  <Link href={`/help/faqs#${s.id}`} className="block py-4 text-[17px] leading-snug underline-offset-4 hover:underline">
+                <li key={s.id} className="border-b border-black">
+                  <Link href={`/help/faqs#${s.id}`} className="block py-3.5 text-[15px] font-semibold leading-snug underline-offset-4 hover:underline">
                     {s.title}
                   </Link>
                 </li>

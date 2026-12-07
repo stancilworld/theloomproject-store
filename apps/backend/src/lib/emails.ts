@@ -81,7 +81,7 @@ ${o.items
   .join("")}
 <tr><td style="padding:12px 0 4px">Delivery</td><td align="right">${o.shipping_total ? money(o.shipping_total, o.currency_code) : "Free"}</td></tr>
 <tr><td style="padding:4px 0;font-weight:700">Total</td><td align="right" style="font-weight:700">${money(o.total, o.currency_code)}</td></tr>
-<tr><td colspan="2" style="color:#777;font-size:13px">Includes GST${o.tax_total ? ` of ${money(o.tax_total, o.currency_code)}` : ""}</td></tr>
+${o.currency_code === "inr" ? `<tr><td colspan="2" style="color:#777;font-size:13px">Includes GST${o.tax_total ? ` of ${money(o.tax_total, o.currency_code)}` : ""}</td></tr>` : `<tr><td colspan="2" style="color:#777;font-size:13px">Import duties and taxes of your country, if any, are paid on delivery.</td></tr>`}
 </table>`
 
 const itemsText = (o: EmailOrder) =>

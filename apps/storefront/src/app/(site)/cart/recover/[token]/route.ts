@@ -4,8 +4,8 @@ import { sdk } from "@/lib/medusa"
 
 type Recovered = { completed: boolean; items: { variant_id: string; quantity: number; engraving: string | null }[] }
 
-// The link in an abandoned-cart reminder: puts what was left at checkout back in the cart
-// (skipping what's already there), then opens the cart.
+// The link in an abandoned-bag reminder: puts what was left at checkout back in the bag
+// (skipping what's already there), then opens the bag.
 export async function GET(request: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
   // A discount code from the email (?code=…) goes along, so checkout applies it.
@@ -24,11 +24,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
     return back("")
   }
   if (data.completed || !data.items.length) return back("")
-  const have = new Set((await getCart())?.items?.map((i) => `${i.variant_id}|${(i.metadata as { engraving?: string } | null)?.engraving ?? ""}`) ?? [])
+  const have = new Set((await getCart())?.items?.map((i) => i.variant_id) ?? [])
   for (const i of data.items) {
-    if (have.has(`${i.variant_id}|${i.engraving ?? ""}`)) continue
+    if (have.has(i.variant_id)) continue
     try {
-      await addToCart(i.variant_id, i.quantity, i.engraving, !!i.engraving)
+      await addToCart(i.variant_id, i.quantity)
     } catch {
       // Sold out or removed since: the rest still goes back.
     }

@@ -44,6 +44,13 @@ import { clean, isFailed, isPaid, type Mode, newTxnId, type PayFields, payuComma
 
 type Options = Record<string, never>
 
+// PayU India charges in rupees: an amount in another currency would be taken as rupees.
+const onlyRupees = (currency: string | undefined) => {
+  if (currency && currency.toLowerCase() !== "inr") {
+    throw new MedusaError(MedusaError.Types.NOT_ALLOWED, "PayU takes payments in rupees only. Please pay with Razorpay.")
+  }
+}
+
 const toRupees = (amount: unknown) => {
   const value = typeof amount === "number" ? amount : new BigNumber(amount as never).numeric
   if (!Number.isFinite(value) || value <= 0) throw new MedusaError(MedusaError.Types.INVALID_DATA, `Invalid amount: ${String(amount)}`)
@@ -113,12 +120,14 @@ class PayuProviderService extends AbstractPaymentProvider<Options> {
     return { status: PaymentSessionStatus.PENDING, data: next }
   }
 
-  async initiatePayment({ amount, data }: InitiatePaymentInput): Promise<InitiatePaymentOutput> {
+  async initiatePayment({ amount, currency_code, data }: InitiatePaymentInput): Promise<InitiatePaymentOutput> {
+    onlyRupees(currency_code)
     const prepared = await this.prepare(amount, data)
     return { id: prepared.txnid, data: prepared, status: PaymentSessionStatus.PENDING }
   }
 
-  async updatePayment({ amount, data }: UpdatePaymentInput): Promise<UpdatePaymentOutput> {
+  async updatePayment({ amount, currency_code, data }: UpdatePaymentInput): Promise<UpdatePaymentOutput> {
+    onlyRupees(currency_code)
     // Same amount: keep the transaction. Otherwise a new one (a PayU form can't change).
     if (data?.txnid && data.amount === toAmount(toRupees(amount))) return { data, status: PaymentSessionStatus.PENDING }
     return { data: await this.prepare(amount, data), status: PaymentSessionStatus.PENDING }

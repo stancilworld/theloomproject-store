@@ -53,7 +53,7 @@ const saveToken = async (token: string) => {
 }
 
 // After any sign-in: make sure there's a customer account, store a token that carries it,
-// and attach the current backpack to the customer.
+// and attach the current bag to the customer.
 const finishSignIn = async (token: string, names: { first_name?: string; last_name?: string; phone?: string } = {}) => {
   await sdk.client.fetch("/store/account/link", {
     method: "POST",
@@ -168,7 +168,7 @@ export async function deleteAddress(id: string): Promise<Result> {
 export async function signOut() {
   const jar = await cookies()
   jar.delete(TOKEN)
-  // The backpack belonged to the account; start a fresh one on this device.
+  // The bag belonged to the account; start a fresh one on this device.
   jar.delete(CART)
 }
 
@@ -231,6 +231,7 @@ export type AccountOrder = {
     province?: string | null
     postal_code?: string | null
     phone?: string | null
+    country_code?: string | null
   } | null
   tracking: { number?: string; url?: string }[]
   invoice_number: string | null

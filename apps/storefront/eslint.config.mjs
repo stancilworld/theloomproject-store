@@ -12,8 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Ready-made files served as they are (the bundled chess engine).
+    // Ready-made files served as they are (the push notification worker), and the separate
+    // build folder deploy/build.sh uses.
     "public/**",
+    ".next-build/**",
+    ".next-new/**",
+    ".next-old/**",
   ]),
 ]);
 

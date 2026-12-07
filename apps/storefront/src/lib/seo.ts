@@ -7,7 +7,8 @@ import { SITE_URL } from "./site"
 // Custom search settings from the admin (SEO), by web address, applied on top of each page's
 // own title and description.
 
-export const SITE_DESCRIPTION = "Premium chess sets, boards, pieces and clocks, made in India. Play online and join tournaments."
+export const SITE_DESCRIPTION =
+  "Hand-woven furniture, lighting and objects: cord-wound chairs, strung daybeds, coiled poufs and rugs, cane lamps. Made by hand in India, shipped worldwide."
 
 export type PageSeo = { title: string | null; description: string | null; image_url: string | null; noindex: boolean }
 

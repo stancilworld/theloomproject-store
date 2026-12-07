@@ -2,6 +2,7 @@
 
 import { getRegion } from "./data"
 import { sdk } from "./medusa"
+import { currencyOf, getShipTo } from "./region"
 
 export type ListCard = {
   productId: string
@@ -11,12 +12,13 @@ export type ListCard = {
   thumbnail: string | null
   variantTitle: string | null
   price: number | null
+  currency: string
   inStock: boolean
-  // True when the product has a single variant, so "Toss it in" can add it directly.
+  // True when the product has a single variant, so "Add to bag" can add it directly.
   singleVariant: boolean
 }
 
-// Product details for the items in a visitor's list (prices for the India region).
+// Product details for the pieces a visitor saved, priced for where they ship to.
 export async function getListCards(
   items: { productId: string; variantId: string | null }[]
 ): Promise<ListCard[]> {
@@ -24,7 +26,8 @@ export async function getListCards(
   if (!ids.length) {
     return []
   }
-  const region = await getRegion()
+  const currency = currencyOf(await getShipTo())
+  const region = await getRegion(currency)
   const { products } = await sdk.store.product.list({
     id: ids,
     region_id: region?.id,
@@ -54,6 +57,7 @@ export async function getListCards(
         thumbnail: p.thumbnail ?? p.images?.[0]?.url ?? null,
         variantTitle: v && variants.length > 1 ? v.title ?? null : null,
         price: prices.length ? Math.min(...prices) : null,
+        currency: region?.currency_code ?? currency,
         inStock: v ? stocked(v) : variants.some(stocked),
         singleVariant: variants.length === 1,
       },

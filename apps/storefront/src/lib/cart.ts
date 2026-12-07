@@ -4,7 +4,7 @@ import type { HttpTypes } from "@medusajs/types"
 import { cookies } from "next/headers"
 import { getRegion } from "./data"
 import { sdk } from "./medusa"
-import { visitorHeaders } from "@/lib/visitor"
+import { currencyOf, getShipTo } from "./region"
 
 const COOKIE = "loom_cart"
 const CART_FIELDS =
@@ -28,7 +28,7 @@ async function ensureCart(): Promise<string> {
   if (existing) {
     return existing.id
   }
-  const region = await getRegion()
+  const region = await getRegion(currencyOf(await getShipTo()))
   const { cart } = await sdk.store.cart.create({ region_id: region?.id })
   ;(await cookies()).set(COOKIE, cart.id, {
     httpOnly: true,
@@ -54,22 +54,10 @@ export async function getCartCount(): Promise<number> {
   }
 }
 
-// paidPersonalisation: the product charges extra for personalisation, so the server adds the
-// item at its price plus the fee (it checks the fee itself).
-export async function addToCart(variantId: string, quantity = 1, engraving?: string | null, paidPersonalisation = false) {
+export async function addToCart(variantId: string, quantity = 1) {
   const id = await ensureCart()
   const qty = Math.max(1, Math.min(20, Math.round(quantity) || 1))
-  // Personalisation text: one line, printable characters only.
-  const text = (engraving ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200)
-  if (text && paidPersonalisation) {
-    await sdk.client.fetch(`/store/carts/${id}/personalised-items`, {
-      method: "POST",
-      headers: await visitorHeaders(),
-      body: { variant_id: variantId, quantity: qty, text },
-    })
-  } else {
-    await sdk.store.cart.createLineItem(id, { variant_id: variantId, quantity: qty, ...(text ? { metadata: { engraving: text } } : {}) })
-  }
+  await sdk.store.cart.createLineItem(id, { variant_id: variantId, quantity: qty })
   return { ok: true }
 }
 
@@ -92,7 +80,7 @@ export async function removeLine(lineId: string) {
   }
 }
 
-// Ticked items go to checkout; unticked ones stay in the backpack for later.
+// Ticked items go to checkout; unticked ones stay in the bag for later.
 export async function setLineSelected(lineId: string, selected: boolean) {
   const cart = await getCart()
   const line = cart?.items?.find((i) => i.id === lineId)

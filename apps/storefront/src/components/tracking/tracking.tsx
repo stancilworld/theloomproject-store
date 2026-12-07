@@ -46,8 +46,8 @@ function Live({ config, stored }: { config: MarketingConfig; stored: Stored | nu
       try {
         sessionStorage.setItem("loom:code", code)
       } catch {}
-      // Kept for a month too: if it's a friend's invite and they make an account, the
-      // friend earns a Tournament Pass once they play.
+      // Kept for a month too: if it's a friend's invite, the friend who shared it gets their
+      // thank-you code when this visitor places a first order.
       document.cookie = `loom_ref=${encodeURIComponent(code)}; path=/; max-age=${30 * 86400}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`
     }
   }, [search])

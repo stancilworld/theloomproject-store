@@ -15,8 +15,16 @@ export type Category = { id: string; name: string; handle: string }
 export type ProductCard = {
   id: string
   title: string
+  // Short line under the name, e.g. "Lounge chair".
+  subtitle?: string | null
   handle: string
   thumbnail: string | null
+  // One hero picture per colour, for Space and the Grid.
+  images?: { colour: string | null; url: string }[]
+  year?: number | null
+  // The region currency the prices are in ("inr" or "usd").
+  currency?: string
+  collection?: { title: string; handle: string } | null
   price: number | null
   maxPrice: number | null
   colours: string[]
@@ -131,4 +139,40 @@ export type ChatOrder = {
   items: { title: string; quantity: number }[]
   tracking: { number?: string; url?: string }[]
   url: string
+}
+
+// Designers, exhibitions and History chapters (admin → Studio).
+export type StudioImage = { url: string; caption?: string | null }
+export type Designer = {
+  id: string
+  name: string
+  handle: string
+  role: string | null
+  location: string | null
+  since: string | null
+  portrait_url: string | null
+  bio: string
+  website_url: string | null
+  instagram_url: string | null
+  product_ids: string[]
+}
+export type Exhibition = {
+  id: string
+  title: string
+  handle: string
+  venue: string | null
+  city: string | null
+  country: string | null
+  year: number | null
+  starts_on: string | null
+  ends_on: string | null
+  cover_url: string | null
+  images: StudioImage[] | null
+  body: string
+  product_ids: string[]
+}
+export type Chapter = { id: string; title: string; handle: string; eyebrow: string | null; body: string; images: StudioImage[] | null; rank: number }
+export type StudioCredit = {
+  designer: { name: string; handle: string } | null
+  exhibitions: { title: string; handle: string; year: number | null; city: string | null }[]
 }

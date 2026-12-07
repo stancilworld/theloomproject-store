@@ -16,7 +16,7 @@ import {
 } from "@medusajs/medusa/core-flows"
 import fs from "node:fs"
 import path from "node:path"
-import { CATEGORIES, CHAPTERS, COLLECTIONS, COLOURS, DESIGNERS, EXHIBITIONS, NEWS, PRODUCTS, productImages } from "../data/sample-catalog"
+import { CATEGORIES, CHAPTERS, COLLECTIONS, COLOURS, DESIGNERS, EXHIBITIONS, NEWS, PRODUCTS, productImages, slugOf } from "../data/sample-catalog"
 import { type FormVariant, type ProductForm, saveForm } from "../lib/product-form"
 import { SITE_NAVIGATION_KEY, DEFAULT_SITE_NAVIGATION } from "../lib/site-navigation"
 import { CONTENT_MODULE } from "../modules/content"
@@ -110,7 +110,8 @@ export default async function initial_data_seed({ container }: { container: Medu
   })
 
   // Payment: Cash on Delivery is Medusa's system provider (India only). Razorpay and PayU
-  // only show at checkout once their keys are saved in the admin.
+  // only show at checkout once their keys are saved in the admin. PayU takes rupees only, so
+  // orders paid in dollars go through Razorpay (international payments switched on there).
   const providers = await container.resolve(Modules.PAYMENT).listPaymentProviders({}, { select: ["id"] })
   const has = (id: string) => providers.some((p) => p.id === id)
   const online = ["pp_razorpay_razorpay", "pp_payu_payu"].filter(has)
@@ -128,7 +129,7 @@ export default async function initial_data_seed({ container }: { container: Medu
           name: "International",
           currency_code: "usd",
           countries: INTERNATIONAL_COUNTRIES,
-          payment_providers: online.length ? online : ["pp_system_default"].filter(has),
+          payment_providers: ["pp_razorpay_razorpay"].filter(has),
           is_tax_inclusive: false,
         },
       ],
@@ -209,7 +210,7 @@ export default async function initial_data_seed({ container }: { container: Medu
   logger.info("Adding the sample catalogue...")
 
   const { result: categories } = await createProductCategoriesWorkflow(container).run({
-    input: { product_categories: CATEGORIES.map((name, i) => ({ name, is_active: true, rank: i })) },
+    input: { product_categories: CATEGORIES.map((name, i) => ({ name, handle: slugOf(name), is_active: true, rank: i })) },
   })
   const { result: collections } = await createCollectionsWorkflow(container).run({
     input: { collections: COLLECTIONS.map((c) => ({ title: c.title, handle: c.handle })) },

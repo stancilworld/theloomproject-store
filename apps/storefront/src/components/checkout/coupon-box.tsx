@@ -3,7 +3,7 @@
 import type { HttpTypes } from "@medusajs/types"
 import { useEffect, useState } from "react"
 import { applyCode, removeCode } from "@/lib/checkout"
-import { CloseIcon } from "../icons"
+import { CloseIcon } from "../loom/icons"
 
 type Cart = HttpTypes.StoreCart
 
@@ -53,11 +53,11 @@ export function CouponBox({ cart, onCart }: { cart: Cart; onCart: (c: Cart) => v
   }, [])
 
   return (
-    <div className="mt-5 border-t border-black/25 px-1 pt-4">
+    <div className="border-t border-black px-4 py-3">
       {applied.map((p) => (
-        <div key={p.id} className="mb-2 flex items-center justify-between gap-3 rounded-md bg-amber/25 px-3 py-2 text-[14px]">
+        <div key={p.id} className="mb-2 flex items-center justify-between gap-3 border border-black px-3 py-2 text-[13px]">
           <span>
-            Code <strong className="font-semibold tracking-wide">{p.code}</strong> applied
+            Code <strong className="font-bold tracking-wide">{p.code}</strong> applied
           </span>
           <button
             type="button"
@@ -69,15 +69,15 @@ export function CouponBox({ cart, onCart }: { cart: Cart; onCart: (c: Cart) => v
               if (res.ok) onCart(res.cart)
               else setError(res.error)
             }}
-            className="inline-flex items-center gap-1 text-[13px] underline underline-offset-2 disabled:opacity-50"
+            className="caps inline-flex items-center gap-1 underline underline-offset-2 disabled:opacity-50"
           >
-            <CloseIcon className="h-[12px] w-[12px]" />
+            <CloseIcon size={11} />
             Remove
           </button>
         </div>
       ))}
       {!open ? (
-        <button type="button" onClick={() => setOpen(true)} className="text-[14px] font-medium underline underline-offset-2 lg:text-[15px]">
+        <button type="button" onClick={() => setOpen(true)} className="caps underline underline-offset-4">
           {applied.length ? "Add another code" : "Have a discount code?"}
         </button>
       ) : (
@@ -105,15 +105,15 @@ export function CouponBox({ cart, onCart }: { cart: Cart; onCart: (c: Cart) => v
             placeholder="Discount code"
             aria-invalid={!!error}
             aria-describedby={error ? "discount-code-error" : undefined}
-            className="h-[44px] min-w-0 flex-1 rounded-md border border-black/30 bg-white px-3 text-[15px] uppercase tracking-wide outline-none placeholder:normal-case placeholder:tracking-normal focus:border-black"
+            className="h-[40px] min-w-0 flex-1 border border-black bg-white px-3 text-[14px] uppercase tracking-wide outline-none placeholder:normal-case placeholder:tracking-normal"
           />
-          <button type="submit" disabled={busy || !code.trim()} className="h-[44px] rounded-md bg-black px-5 text-[14px] font-semibold text-white disabled:opacity-40">
+          <button type="submit" disabled={busy || !code.trim()} className="caps h-[40px] bg-black px-4 text-white disabled:opacity-40">
             {busy ? "Checking…" : "Apply"}
           </button>
         </form>
       )}
       {error && (
-        <p id="discount-code-error" role="alert" className="mt-2 text-[13px] text-red-700">
+        <p id="discount-code-error" role="alert" className="mt-2 text-[12px] font-medium text-love">
           {error}
         </p>
       )}

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { useEffect, useId, useRef, useState } from "react"
 import type { SiteFeatures } from "@/lib/data"
 import { subscribe } from "./footer-signup"
-import { CloseIcon } from "./icons"
+import { CloseIcon } from "./loom/icons"
 import { Media } from "./media"
 
 type Popup = SiteFeatures["popup"]
@@ -61,7 +61,7 @@ export function SitePopup({ popup }: { popup: Popup }) {
       onClick={(e) => {
         if (e.target === dialog.current) close()
       }}
-      className="m-auto w-[min(92vw,720px)] overflow-hidden rounded-xl bg-white p-0 text-black shadow-2xl backdrop:bg-black/55"
+      className="m-auto w-[min(92vw,720px)] overflow-hidden border border-black bg-white p-0 text-black backdrop:bg-black/30 backdrop:backdrop-blur-[6px]"
     >
       <div className={popup.image_url ? "grid sm:grid-cols-[5fr_6fr]" : ""}>
         {popup.image_url && (
@@ -70,13 +70,13 @@ export function SitePopup({ popup }: { popup: Popup }) {
           </div>
         )}
         <div className="relative px-6 pb-7 pt-10 sm:px-8">
-          <button type="button" onClick={close} aria-label="Close" className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full hover:bg-black/5">
-            <CloseIcon className="h-[18px] w-[18px]" />
+          <button type="button" onClick={close} aria-label="Close" className="lp-square absolute right-3 top-3 h-10 w-10">
+            <CloseIcon size={16} />
           </button>
-          <h2 id={titleId} className="font-display text-[28px] leading-[1.08] tracking-tight sm:text-[32px]">
-            {popup.title || (popup.kind === "newsletter" ? "Join our chess club" : "A little something for you")}
+          <h2 id={titleId} className="pr-10 text-[30px] font-bold uppercase leading-[0.95] tracking-[-0.025em] sm:text-[36px]">
+            {popup.title || (popup.kind === "newsletter" ? "News from the workshop" : "A little something for you")}
           </h2>
-          {popup.body && <p className="mt-3 text-[16px] leading-[1.55] text-black/75">{popup.body}</p>}
+          {popup.body && <p className="mt-3 text-[14px] leading-[1.5] text-black/75">{popup.body}</p>}
 
           {popup.kind === "newsletter" && state !== "done" && (
             <form
@@ -102,12 +102,12 @@ export function SitePopup({ popup }: { popup: Popup }) {
                 required
                 autoComplete="email"
                 placeholder="Your email"
-                className="h-[48px] rounded-md border border-black/30 px-4 text-[16px] outline-none focus:border-black"
+                className="lp-input"
               />
               <button type="submit" disabled={state === "sending"} className="btn btn-solid w-full disabled:opacity-60">
                 {state === "sending" ? "Subscribing…" : "Subscribe"}
               </button>
-              {state === "error" && <p className="text-[14px] text-red-700">That didn&apos;t work. Please check your email and try again.</p>}
+              {state === "error" && <p className="text-[13px] font-medium text-love">That didn&apos;t work. Please check your email and try again.</p>}
             </form>
           )}
           {popup.kind === "newsletter" && state === "done" && (
@@ -117,8 +117,8 @@ export function SitePopup({ popup }: { popup: Popup }) {
           )}
 
           {showCode && (
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-md border-2 border-dashed border-black/40 bg-amber/20 px-4 py-3">
-              <span className="text-[20px] font-extrabold tracking-[0.08em]">{popup.coupon_code}</span>
+            <div className="mt-4 flex items-center justify-between gap-3 border border-black px-4 py-3">
+              <span className="text-[20px] font-bold tracking-[0.08em]">{popup.coupon_code}</span>
               <button
                 type="button"
                 onClick={() => {
@@ -128,7 +128,7 @@ export function SitePopup({ popup }: { popup: Popup }) {
                     () => {}
                   )
                 }}
-                className="text-[14px] font-semibold underline underline-offset-2"
+                className="caps underline underline-offset-4"
               >
                 {copied ? "Copied" : "Copy"}
               </button>

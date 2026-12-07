@@ -33,19 +33,19 @@ export function HelpSearch({ entries }: { entries: HelpEntry[] }) {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search for delivery, returns, ratings…"
-          className="h-[60px] w-full rounded-md border-0 bg-white pl-14 pr-5 text-[17px] text-black shadow-[0_1px_0_rgba(0,0,0,0.08)] outline-none ring-2 ring-transparent placeholder:text-black/45 focus:ring-black"
+          placeholder="Search: delivery, returns, care…"
+          className="h-[56px] w-full border border-black bg-white pl-14 pr-5 text-[17px] font-semibold text-black outline-none placeholder:font-normal placeholder:text-black/40 focus:shadow-[inset_0_0_0_1px_#000]"
         />
       </label>
       {words.length > 0 && (
-        <div className="absolute inset-x-0 top-[68px] z-20 overflow-hidden rounded-md bg-white text-black shadow-[0_12px_40px_rgba(0,0,0,0.18)]">
+        <div className="absolute inset-x-0 top-[55px] z-20 overflow-hidden border border-black bg-white text-black">
           {found.length ? (
             <ul>
               {found.map(({ e }) => (
-                <li key={e.href} className="border-b border-black/10 last:border-0">
-                  <Link href={e.href} className="block px-5 py-3.5 hover:bg-black/[0.04]">
-                    <span className="block text-[16px] font-semibold leading-snug">{e.title}</span>
-                    <span className="mt-0.5 block text-[13px] text-black/55">{e.where}</span>
+                <li key={e.href} className="border-b border-black last:border-0">
+                  <Link href={e.href} className="block px-5 py-3 hover:bg-chalk">
+                    <span className="block text-[15px] font-bold uppercase leading-snug">{e.title}</span>
+                    <span className="mt-0.5 block text-[12px] text-black/55">{e.where}</span>
                   </Link>
                 </li>
               ))}

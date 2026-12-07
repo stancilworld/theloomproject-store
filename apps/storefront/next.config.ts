@@ -1,15 +1,13 @@
 import type { NextConfig } from "next"
 
 const backend = new URL(process.env.MEDUSA_BACKEND_URL || "http://localhost:9000")
+// The public API address (pictures uploaded in the admin are served from it).
+const publicApi = process.env.NEXT_PUBLIC_MEDUSA_PUBLIC_URL ? new URL(process.env.NEXT_PUBLIC_MEDUSA_PUBLIC_URL) : null
+const siteHost = new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://theloomproject.in").hostname.replace(/^www\./, "")
 
 // Who may show this site inside a frame: itself and the admin (the website preview). Nobody
 // else can, so the shop can't be dressed up inside another site.
-const framers = [
-  "'self'",
-  "https://*.theloomproject.in",
-  backend.origin,
-  ...(process.env.NEXT_PUBLIC_GAME_URL ? [new URL(process.env.NEXT_PUBLIC_GAME_URL).origin] : []),
-]
+const framers = ["'self'", `https://*.${siteHost}`, backend.origin, ...(publicApi ? [publicApi.origin] : [])]
 const SECURITY_HEADERS = [
   // Browsers use HTTPS for this site for a year after a visit.
   { key: "Strict-Transport-Security", value: "max-age=31536000" },
@@ -36,17 +34,22 @@ const nextConfig: NextConfig = {
         port: backend.port,
         pathname: "/static/**",
       },
-      { protocol: "https", hostname: "*.theloomproject.in" },
+      { protocol: "https", hostname: siteHost },
+      { protocol: "https", hostname: `*.${siteHost}` },
     ],
   },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }]
   },
-  // News lives in the Play area.
+  // Pages of the earlier site design, now part of others.
   async redirects() {
     return [
-      { source: "/news", destination: "/play/news", permanent: true },
-      { source: "/news/:handle", destination: "/play/news/:handle", permanent: true },
+      { source: "/about", destination: "/history", permanent: true },
+      { source: "/blog", destination: "/news", permanent: true },
+      { source: "/blog/:handle", destination: "/news", permanent: false },
+      { source: "/authors", destination: "/designers", permanent: true },
+      { source: "/authors/:handle", destination: "/designers/:handle", permanent: true },
+      { source: "/products", destination: "/shop", permanent: true },
     ]
   },
   turbopack: {

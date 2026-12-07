@@ -1,13 +1,14 @@
 import type { Metadata } from "next"
+import { PageFrame } from "@/components/loom/page-frame"
 import { ListPageView } from "./list-page"
 
-export const metadata: Metadata = { title: "Wishlist" }
+export const metadata: Metadata = { title: "Saved", robots: { index: false } }
 
+// The pieces a visitor saved for later (kept in this browser).
 export default function ListPage() {
   return (
-    <section className="mx-auto mb-[96px] max-w-[1440px] px-6 pt-[48px] lg:mb-[150px] lg:px-[199px] lg:pt-[85px]">
-      <h1 className="font-display h-page">Wishlist</h1>
+    <PageFrame title="Saved">
       <ListPageView />
-    </section>
+    </PageFrame>
   )
 }

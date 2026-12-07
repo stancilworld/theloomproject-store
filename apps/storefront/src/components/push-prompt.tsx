@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
-import { CloseIcon } from "./icons"
+import { CloseIcon } from "./loom/icons"
 
 const ASKED = "loom:push-asked"
 const QUIET = /^\/(checkout|cart|account|order|login|register|reset-password|unsubscribe)/
@@ -13,7 +13,7 @@ const keyBytes = (base64: string) => {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0))
 }
 
-// "Get notified about new sets and tournaments": the website's own small card first, and the
+// "A note when new pieces leave the loom?": the website's own small card first, and the
 // browser's permission question only after "Allow" (Website → Site features → Notifications).
 export function PushPrompt({ afterSeconds }: { afterSeconds: number }) {
   const path = usePathname()
@@ -68,14 +68,14 @@ export function PushPrompt({ afterSeconds }: { afterSeconds: number }) {
 
   if (!show) return null
   return (
-    <div role="dialog" aria-labelledby="push-title" className="fixed bottom-4 left-4 right-4 z-50 max-w-[380px] rounded-lg border border-rule bg-white p-4 shadow-xl sm:right-auto">
-      <button type="button" onClick={later} aria-label="Close" className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full hover:bg-chalk">
-        <CloseIcon className="h-[14px] w-[14px]" />
+    <div role="dialog" aria-labelledby="push-title" className="fixed bottom-[var(--edge)] left-[var(--edge)] right-[var(--edge)] z-50 max-w-[380px] border border-black bg-white p-4 sm:right-auto">
+      <button type="button" onClick={later} aria-label="Close" className="absolute right-2 top-2 grid h-8 w-8 place-items-center hover:bg-chalk">
+        <CloseIcon size={14} />
       </button>
-      <p id="push-title" className="pr-6 text-[16px] font-semibold">
-        Get a heads-up on new sets and tournaments?
+      <p id="push-title" className="pr-6 text-[18px] font-bold uppercase leading-tight tracking-[-0.01em]">
+        A note when new pieces leave the loom?
       </p>
-      <p className="mt-1 text-[14px] text-muted">A few notifications a month. Turn them off any time in your browser.</p>
+      <p className="mt-1 text-[13px] text-muted">A few notifications a month. Turn them off any time in your browser.</p>
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={allow} disabled={busy} className="btn btn-solid h-[40px] px-5 disabled:opacity-60">
           {busy ? "One moment…" : "Allow"}

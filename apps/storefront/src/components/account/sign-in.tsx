@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { googleStart, registerWithPassword, requestCode, signInWithCode, signInWithPassword } from "@/lib/auth"
 import { notifyCartChanged } from "@/lib/cart-events"
-import { nativeGoogleSignIn } from "@/lib/native-app"
 import { Field, PrimaryButton } from "../checkout/fields"
 
 type Mode = "code" | "password" | "create"
@@ -94,8 +93,6 @@ export function SignIn({ google, next, onDone, inDialog = false }: { google: boo
       try {
         sessionStorage.setItem("loom_next", safeNext(next))
       } catch {}
-      // In the Android app Google's page opens in a secure browser tab instead.
-      if (await nativeGoogleSignIn(res.location)) return setBusy(false)
       window.location.href = res.location
       return
     }

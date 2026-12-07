@@ -6,13 +6,15 @@ import { getMyInvite, getToken } from "./auth"
 import { getCart } from "./cart"
 import { getRegion, getSiteFeatures } from "./data"
 import { sdk } from "./medusa"
+import { currencyOf, getShipTo } from "./region"
 
-// Checkout runs on its own cart, built from the items ticked in the backpack. Unticked
-// items stay in the backpack; after the order, the bought items leave the backpack.
+// Checkout runs on its own cart, built from the items ticked in the bag. Unticked
+// items stay in the bag; after the order, the bought items leave the bag.
 const CHECKOUT = "loom_checkout"
 const CART = "loom_cart"
+// (The cookie names are shared with lib/cart.ts and lib/region-actions.ts.)
 const FIELDS =
-  "id,email,currency_code,total,subtotal,tax_total,shipping_total,item_total,discount_total,completed_at,customer_id,*items,+items.metadata,+items.total,+items.compare_at_unit_price,*items.variant,*shipping_address,*shipping_methods,*payment_collection,*payment_collection.payment_sessions,*promotions"
+  "id,email,region_id,currency_code,total,subtotal,tax_total,shipping_total,item_total,discount_total,completed_at,customer_id,*items,+items.metadata,+items.total,+items.compare_at_unit_price,*items.variant,*shipping_address,*shipping_methods,*payment_collection,*payment_collection.payment_sessions,*promotions"
 
 export type CheckoutConfig = {
   online: boolean
@@ -36,6 +38,8 @@ export type Address = {
   city: string
   state: string
   pincode: string
+  // Two-letter country code; India unless shipping abroad.
+  country?: string
   save?: boolean
   // "Email me news and offers" / "Send me order updates on WhatsApp" (unticked by default).
   email_optin?: boolean
@@ -101,11 +105,11 @@ const retrieve = async (id: string) => {
   }
 }
 
-// Builds (or brings up to date) the checkout cart from the ticked backpack items.
+// Builds (or brings up to date) the checkout cart from the ticked bag items.
 export async function prepareCheckout(): Promise<{ cart: HttpTypes.StoreCart | null; empty: boolean }> {
-  const backpack = await getCart()
+  const bag = await getCart()
   const wanted = new Map<string, number>()
-  for (const line of backpack?.items ?? []) {
+  for (const line of bag?.items ?? []) {
     if (isSelected(line) && line.variant_id) {
       const key = keyOf(line.variant_id, engravingOf(line))
       wanted.set(key, (wanted.get(key) ?? 0) + line.quantity)
@@ -117,8 +121,17 @@ export async function prepareCheckout(): Promise<{ cart: HttpTypes.StoreCart | n
   const jar = await cookies()
   const headers = await auth()
   let cart = jar.get(CHECKOUT)?.value ? await retrieve(jar.get(CHECKOUT)!.value) : null
+  const region = await getRegion(currencyOf(await getShipTo()))
+  if (cart && !cart.completed_at && region && cart.region_id !== region.id) {
+    // "Ship to" changed since this checkout started: move it to the chosen region.
+    try {
+      await sdk.store.cart.update(cart.id, { region_id: region.id }, {}, headers)
+      cart = await retrieve(cart.id)
+    } catch {
+      cart = null
+    }
+  }
   if (!cart || cart.completed_at) {
-    const region = await getRegion()
     const created = await sdk.store.cart.create({ region_id: region?.id }, {}, headers)
     cart = created.cart
     jar.set(CHECKOUT, cart.id, {
@@ -220,16 +233,19 @@ export async function saveAddress(a: Address): Promise<Result<{ cart: HttpTypes.
     return { ok: false, error: "Your checkout expired. Please go back to your cart." }
   }
   const headers = await auth()
+  const country = (a.country || "in").toLowerCase()
+  const abroad = country !== "in"
   const address = {
     first_name: a.first_name.trim(),
     last_name: a.last_name.trim(),
-    phone: a.phone.replace(/\D/g, "").slice(-10),
+    // India: the 10-digit mobile number. Abroad: the number as typed, with its country code.
+    phone: abroad ? a.phone.replace(/[^\d+]/g, "").slice(0, 20) : a.phone.replace(/\D/g, "").slice(-10),
     address_1: a.address_1.trim(),
     address_2: [a.address_2.trim(), a.landmark.trim() ? `Near ${a.landmark.trim()}` : ""].filter(Boolean).join(", "),
     city: a.city.trim(),
     province: a.state.trim(),
     postal_code: a.pincode.trim(),
-    country_code: "in",
+    country_code: country,
   }
   try {
     await sdk.store.cart.update(
@@ -351,11 +367,11 @@ export async function placeOrder(cartId?: string): Promise<Result<{ orderId: str
     const order = res.order
     const jar = await cookies()
     if (jar.get(CHECKOUT)?.value === id) jar.delete(CHECKOUT)
-    // Take the bought items out of the backpack.
-    const backpackId = jar.get(CART)?.value
-    if (backpackId) {
+    // Take the bought items out of the bag.
+    const bagId = jar.get(CART)?.value
+    if (bagId) {
       try {
-        const { cart: backpack } = await sdk.store.cart.retrieve(backpackId, { fields: "id,*items,+items.metadata" }, headers)
+        const { cart: bag } = await sdk.store.cart.retrieve(bagId, { fields: "id,*items,+items.metadata" }, headers)
         const bought = new Map<string, number>()
         for (const i of order.items ?? []) {
           if (i.variant_id) {
@@ -363,14 +379,14 @@ export async function placeOrder(cartId?: string): Promise<Result<{ orderId: str
             bought.set(key, (bought.get(key) ?? 0) + i.quantity)
           }
         }
-        for (const line of backpack.items ?? []) {
+        for (const line of bag.items ?? []) {
           const qty = line.variant_id ? bought.get(keyOf(line.variant_id, engravingOf(line))) : undefined
           if (!qty || !isSelected(line)) continue
           const left = line.quantity - qty
           if (left > 0) {
-            await sdk.store.cart.updateLineItem(backpackId, line.id, { quantity: left }, {}, headers)
+            await sdk.store.cart.updateLineItem(bagId, line.id, { quantity: left }, {}, headers)
           } else {
-            await sdk.store.cart.deleteLineItem(backpackId, line.id, {}, headers)
+            await sdk.store.cart.deleteLineItem(bagId, line.id, {}, headers)
           }
         }
       } catch {

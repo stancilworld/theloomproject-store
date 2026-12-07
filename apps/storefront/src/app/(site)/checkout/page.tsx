@@ -1,24 +1,32 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { Checkout } from "@/components/checkout/checkout"
+import { Checkout, type Country } from "@/components/checkout/checkout"
+import { PageFrame } from "@/components/loom/page-frame"
 import { getCustomer } from "@/lib/auth"
 import { getCheckoutConfig } from "@/lib/checkout"
-import { getSiteFeatures } from "@/lib/data"
+import { getRegion, getSiteFeatures } from "@/lib/data"
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } }
 
+const names = new Intl.DisplayNames(["en"], { type: "region" })
+
 async function CheckoutLoader() {
-  const [config, customer, features] = await Promise.all([getCheckoutConfig(), getCustomer(), getSiteFeatures()])
-  return <Checkout config={config} customer={customer} coupons={features.coupon_box.enabled} />
+  const [config, customer, features, world] = await Promise.all([getCheckoutConfig(), getCustomer(), getSiteFeatures(), getRegion("usd")])
+  // The countries we ship to abroad (the International region, set in the admin).
+  const countries: Country[] = (world?.currency_code === "usd" ? (world.countries ?? []) : [])
+    .map((c) => ({ code: (c.iso_2 ?? "").toLowerCase(), name: names.of((c.iso_2 ?? "").toUpperCase()) ?? c.display_name ?? c.iso_2 ?? "" }))
+    .filter((c) => c.code && c.code !== "in")
+    .sort((a, b) => a.name.localeCompare(b.name))
+  return <Checkout config={config} customer={customer} coupons={features.coupon_box.enabled} countries={countries} />
 }
 
-// Backpack → Addresses → Payment. Only the items ticked in the backpack are bought.
+// Bag → Address → Payment. Only the pieces ticked in the bag are bought.
 export default function CheckoutPage() {
   return (
-    <section className="mx-auto max-w-[1440px] px-5 pb-[120px] pt-6 lg:px-[128px] lg:pt-[40px]">
-      <Suspense fallback={<p className="mt-16 text-center text-[18px] text-black/60">Getting your order ready…</p>}>
+    <PageFrame title="Checkout">
+      <Suspense fallback={<p className="text-[15px] text-black/60">Getting your order ready…</p>}>
         <CheckoutLoader />
       </Suspense>
-    </section>
+    </PageFrame>
   )
 }

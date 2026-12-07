@@ -5,7 +5,8 @@ import { absoluteUrl } from "@/lib/seo"
 
 // The product feed for Google Merchant Center (free listings and Shopping ads) and the Meta
 // (Facebook/Instagram) catalogue: one item per product option, in Google's RSS format, which
-// both read. Add https://theloomproject.in/feeds/products.xml as a scheduled feed in each.
+// both read. Add https://theloomproject.in/feeds/products.xml as a scheduled feed in each (prices
+// in rupees, for India), and .../feeds/products.xml?currency=usd for other countries.
 
 const esc = (s: unknown) =>
   String(s ?? "")
@@ -18,13 +19,26 @@ const plain = (s: string | null | undefined) =>
     .replace(/\s+/g, " ")
     .trim()
 
-const price = (n: number) => `${n.toFixed(2)} INR`
+// Google's product categories for the shop's categories (by name), else Furniture.
+const GOOGLE_CATEGORY: [RegExp, string][] = [
+  [/seat|chair|stool|bench|sofa|pouf/i, "Furniture > Chairs"],
+  [/table|desk/i, "Furniture > Tables"],
+  [/bed|daybed/i, "Furniture > Beds & Accessories > Beds & Bed Frames"],
+  [/storage|shel|cabinet/i, "Furniture > Cabinets & Storage"],
+  [/light|lamp/i, "Home & Garden > Lighting"],
+  [/rug|carpet|mat/i, "Home & Garden > Decor > Rugs"],
+  [/object|decor|basket|mirror/i, "Home & Garden > Decor"],
+]
+const googleCategory = (name: string | undefined) => GOOGLE_CATEGORY.find(([r]) => name && r.test(name))?.[1] ?? "Furniture"
 
-async function feed() {
+async function feed(currency: "inr" | "usd") {
   "use cache"
   cacheLife("hours")
   cacheTag("products")
-  const region = await getRegion()
+  const code = currency.toUpperCase()
+  const price = (n: number) => `${n.toFixed(2)} ${code}`
+  const region = await getRegion(currency)
+  if (region?.currency_code !== currency) return null
   const { products } = await sdk.store.product.list({
     region_id: region?.id,
     limit: 500,
@@ -65,12 +79,13 @@ async function feed() {
           "<g:condition>new</g:condition>",
           "<g:brand>The Loom Project</g:brand>",
           "<g:identifier_exists>no</g:identifier_exists>",
-          "<g:google_product_category>Toys &amp; Games &gt; Games &gt; Board Games</g:google_product_category>",
+          `<g:google_product_category>${esc(googleCategory(category))}</g:google_product_category>`,
           category ? `<g:product_type>${esc(category)}</g:product_type>` : "",
           optOf(/colou?r/i) ? `<g:color>${esc(optOf(/colou?r/i))}</g:color>` : "",
           optOf(/material/i) || p.material ? `<g:material>${esc(optOf(/material/i) || p.material)}</g:material>` : "",
           optOf(/size/i) ? `<g:size>${esc(optOf(/size/i))}</g:size>` : "",
-          "<g:shipping><g:country>IN</g:country><g:price>0.00 INR</g:price></g:shipping>",
+          // Free delivery in India; shipping abroad is set in Merchant Center (it varies by country).
+          currency === "inr" ? "<g:shipping><g:country>IN</g:country><g:price>0.00 INR</g:price></g:shipping>" : "",
           "</item>",
         ]
           .filter(Boolean)
@@ -83,12 +98,15 @@ async function feed() {
 <channel>
 <title>The Loom Project</title>
 <link>${esc(absoluteUrl("/"))}</link>
-<description>Premium chess sets, boards, pieces and clocks, made in India.</description>
+<description>Woven furniture, lighting and objects, made by hand in India.</description>
 ${items.join("\n")}
 </channel>
 </rss>`
 }
 
-export async function GET() {
-  return new Response(await feed(), { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } })
+export async function GET(request: Request) {
+  const currency = new URL(request.url).searchParams.get("currency")?.toLowerCase() === "usd" ? "usd" : "inr"
+  const xml = await feed(currency)
+  if (!xml) return new Response("No region for this currency", { status: 404 })
+  return new Response(xml, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } })
 }

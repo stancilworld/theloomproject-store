@@ -156,6 +156,11 @@ export const ensureInvoice = async (container: MedusaContainer, orderId: string)
   if (!order || order.status === "draft") {
     return null
   }
+  // GST invoices are for orders paid in rupees. An order shipped abroad (paid in dollars) is an
+  // export: its invoice is made separately (under a letter of undertaking, without GST).
+  if (String((order as { currency_code?: string }).currency_code ?? "inr").toLowerCase() !== "inr") {
+    return null
+  }
   const existing = (order.metadata ?? {}).invoice as FrozenInvoice | undefined
   if (existing?.number) {
     return existing
