@@ -47,18 +47,18 @@ export function FaqList({ intro, sections }: { intro: string; sections: Section[
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search the questions"
-            className="h-[48px] w-full border border-black bg-transparent pl-11 pr-4 text-[15px] outline-none placeholder:text-black/40 focus:shadow-[inset_0_0_0_1px_#000]"
+            className="h-[48px] w-full border border-line bg-transparent pl-11 pr-4 text-[15px] outline-none placeholder:text-black/40 focus:border-black"
           />
         </label>
       )}
-      <div className="border-t border-black">
+      <div className="border-t border-line">
         {shown.map((s) => {
           const isOpen = open.has(s.id) || words.length > 0
           return (
-            <details key={s.id} id={s.id} open={isOpen} onToggle={(e) => toggle(s.id, (e.target as HTMLDetailsElement).open)} className="group scroll-mt-[110px] border-b border-black">
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-4 text-[16px] font-bold uppercase leading-snug tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
+            <details key={s.id} id={s.id} open={isOpen} onToggle={(e) => toggle(s.id, (e.target as HTMLDetailsElement).open)} className="group scroll-mt-[110px] border-b border-line">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-4 font-serif text-[19px] font-normal leading-snug tracking-[-0.01em] [&::-webkit-details-marker]:hidden">
                 <span>{s.title}</span>
-                <span aria-hidden="true" className="mt-[1px] grid h-6 w-6 shrink-0 place-items-center border border-black transition-transform group-open:rotate-45">
+                <span aria-hidden="true" className="mt-[1px] grid h-6 w-6 shrink-0 place-items-center border border-line transition-transform group-open:rotate-45">
                   <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6">
                     <path d="M6 1.5v9M1.5 6h9" />
                   </svg>

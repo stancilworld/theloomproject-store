@@ -13,22 +13,22 @@ export function ExhibitionIndex({ rows }: { rows: ExhibitionRow[] }) {
   const [on, setOn] = useState(0)
   return (
     <div className="relative lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,38vw)]">
-      <ol className="border-t border-black">
+      <ol className="border-t border-line">
         {rows.map((r, i) => (
           <li key={r.handle}>
             <Link
               href={`/exhibitions/${r.handle}`}
               onPointerEnter={() => setOn(i)}
               onFocus={() => setOn(i)}
-              className="group grid grid-cols-[64px_minmax(0,1fr)_auto] items-start gap-x-3 border-b border-black px-[var(--edge)] py-5 lg:grid-cols-[110px_minmax(0,1fr)_auto] lg:py-6"
+              className="group grid grid-cols-[64px_minmax(0,1fr)_auto] items-start gap-x-3 border-b border-line px-[var(--edge)] py-5 lg:grid-cols-[110px_minmax(0,1fr)_auto] lg:py-6"
             >
               <span className="caps pt-1.5">{r.year ?? ""}</span>
               <span className="min-w-0">
-                <span className="block text-[30px] font-bold uppercase leading-[0.9] tracking-[-0.03em] group-hover:underline group-hover:decoration-[3px] group-hover:underline-offset-[6px] lg:text-[52px]">{r.title}</span>
+                <span className="block font-serif text-[34px] font-normal leading-[1] tracking-[-0.01em] group-hover:underline group-hover:decoration-[3px] group-hover:underline-offset-[6px] lg:text-[57px]">{r.title}</span>
                 {r.place && <span className="caps mt-2 block text-black/60">{r.place}</span>}
                 {r.cover && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={r.cover} alt="" loading="lazy" className="mt-4 aspect-[4/3] w-full border border-black object-cover lg:hidden" />
+                  <img src={r.cover} alt="" loading="lazy" className="mt-4 aspect-[4/3] w-full border border-line object-cover lg:hidden" />
                 )}
               </span>
               <ArrowUpRight className="mt-2" />
@@ -36,7 +36,7 @@ export function ExhibitionIndex({ rows }: { rows: ExhibitionRow[] }) {
           </li>
         ))}
       </ol>
-      <div className="sticky top-0 hidden h-svh border-l border-t border-black lg:block" aria-hidden="true">
+      <div className="sticky top-0 hidden h-svh border-l border-t border-line lg:block" aria-hidden="true">
         {rows.map((r, i) =>
           r.cover ? (
             // eslint-disable-next-line @next/next/no-img-element

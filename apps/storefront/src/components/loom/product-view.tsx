@@ -138,7 +138,7 @@ export function ProductView(p: ProductViewProps) {
       </section>
 
       <aside className="lp-split-side">
-        <h1 className="text-[34px] font-bold uppercase leading-[0.95] tracking-[-0.025em] lg:text-[40px]">{p.product.title}</h1>
+        <h1 className="font-serif text-[39px] font-normal leading-[1] tracking-[-0.01em] lg:text-[44px]">{p.product.title}</h1>
         <div className="mt-3 flex items-baseline justify-between gap-4">
           <p className="caps">{p.product.subtitle}</p>
           <p className="caps whitespace-nowrap">
@@ -171,7 +171,7 @@ export function ProductView(p: ProductViewProps) {
         ) : null}
 
         {p.colours.length > 0 && (
-          <fieldset className="mt-5 border-t border-black pt-4">
+          <fieldset className="mt-5 border-t border-line pt-4">
             <legend className="caps float-left mb-3 w-full">
               Colour: <span className="font-semibold normal-case tracking-normal">{colour}</span>
             </legend>
@@ -186,7 +186,7 @@ export function ProductView(p: ProductViewProps) {
                     aria-label={c.name}
                     aria-pressed={active}
                     onClick={() => setColour(c.name)}
-                    className={`relative h-[58px] w-[58px] border bg-white ${active ? "border-black" : "border-transparent hover:border-black/40"}`}
+                    className={`relative h-[58px] w-[58px] border bg-white ${active ? "border-line" : "border-transparent hover:border-line/40"}`}
                   >
                     {thumb ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -212,7 +212,7 @@ export function ProductView(p: ProductViewProps) {
                   type="button"
                   aria-pressed={m === material}
                   onClick={() => setMaterial(m)}
-                  className={`caps h-10 border border-black px-4 ${i > 0 ? "-ml-px" : ""} ${m === material ? "bg-black text-white" : "bg-white hover:bg-chalk"}`}
+                  className={`caps h-10 border border-line px-4 ${i > 0 ? "-ml-px" : ""} ${m === material ? "bg-black text-white" : "bg-white hover:bg-chalk"}`}
                 >
                   {m}
                 </button>
@@ -247,7 +247,7 @@ export function ProductView(p: ProductViewProps) {
         </ul>
 
         {/* The buy box stays in view at the bottom of the column. */}
-        <div className="sticky bottom-0 z-10 -mx-[var(--edge)] mt-8 border-t border-black bg-white px-[var(--edge)] pb-[var(--edge)] pt-4">
+        <div className="sticky bottom-0 z-10 -mx-[var(--edge)] mt-8 border-t border-line bg-white px-[var(--edge)] pb-[var(--edge)] pt-4">
           {soldOut ? (
             <>
               <p className="caps">This version is sold out.</p>
@@ -261,7 +261,7 @@ export function ProductView(p: ProductViewProps) {
                   <select
                     value={quantity}
                     onChange={(e) => setQty(Number(e.target.value))}
-                    className="h-[52px] w-[72px] appearance-none border border-black bg-white pl-4 text-[15px] font-semibold"
+                    className="h-[52px] w-[72px] appearance-none border border-line bg-white pl-4 text-[15px] font-semibold"
                   >
                     {Array.from({ length: limit }, (_, i) => i + 1).map((n) => (
                       <option key={n} value={n}>

@@ -23,7 +23,7 @@ export function Footer({ nav }: { nav: SiteNavigation }) {
       <ul className="mt-3 space-y-1.5">
         {links.map((l) => (
           <li key={l.href + l.label}>
-            <Link href={l.href} className="text-[13px] font-semibold uppercase hover:underline">
+            <Link href={l.href} className="text-[14px] hover:text-thread">
               {l.label}
             </Link>
           </li>
@@ -32,7 +32,7 @@ export function Footer({ nav }: { nav: SiteNavigation }) {
     </div>
   )
   return (
-    <footer className="border-b border-black">
+    <footer className="mt-10 border-t border-line">
       <div className="grid grid-cols-2 gap-x-6 gap-y-10 px-[var(--edge)] py-12 md:grid-cols-4">
         <div className="col-span-2 md:col-span-1">
           <Wordmark className="text-[26px]" />
@@ -57,7 +57,7 @@ export function Footer({ nav }: { nav: SiteNavigation }) {
           )}
         </div>
       </div>
-      <p className="border-t border-black px-[var(--edge)] py-3 text-[11px] font-semibold uppercase tracking-[0.02em]">© <Year /> The Loom Project</p>
+      <p className="border-t border-line px-[var(--edge)] py-4 text-[12px] text-black/55">© <Year /> The Loom Project</p>
     </footer>
   )
 }

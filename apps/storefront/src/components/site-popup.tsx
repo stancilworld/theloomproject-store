@@ -61,7 +61,7 @@ export function SitePopup({ popup }: { popup: Popup }) {
       onClick={(e) => {
         if (e.target === dialog.current) close()
       }}
-      className="m-auto w-[min(92vw,720px)] overflow-hidden border border-black bg-white p-0 text-black backdrop:bg-black/30 backdrop:backdrop-blur-[6px]"
+      className="m-auto w-[min(92vw,720px)] overflow-hidden border border-line bg-white p-0 text-black backdrop:bg-black/30 backdrop:backdrop-blur-[6px]"
     >
       <div className={popup.image_url ? "grid sm:grid-cols-[5fr_6fr]" : ""}>
         {popup.image_url && (
@@ -73,7 +73,7 @@ export function SitePopup({ popup }: { popup: Popup }) {
           <button type="button" onClick={close} aria-label="Close" className="lp-square absolute right-3 top-3 h-10 w-10">
             <CloseIcon size={16} />
           </button>
-          <h2 id={titleId} className="pr-10 text-[30px] font-bold uppercase leading-[0.95] tracking-[-0.025em] sm:text-[36px]">
+          <h2 id={titleId} className="pr-10 font-serif text-[34px] font-normal leading-[1] tracking-[-0.01em] sm:text-[40px]">
             {popup.title || (popup.kind === "newsletter" ? "News from the workshop" : "A little something for you")}
           </h2>
           {popup.body && <p className="mt-3 text-[14px] leading-[1.5] text-black/75">{popup.body}</p>}
@@ -117,7 +117,7 @@ export function SitePopup({ popup }: { popup: Popup }) {
           )}
 
           {showCode && (
-            <div className="mt-4 flex items-center justify-between gap-3 border border-black px-4 py-3">
+            <div className="mt-4 flex items-center justify-between gap-3 border border-line px-4 py-3">
               <span className="text-[20px] font-bold tracking-[0.08em]">{popup.coupon_code}</span>
               <button
                 type="button"

@@ -14,8 +14,8 @@ import { InviteFriends } from "./invite-friends"
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-x-10 gap-y-4 border-t border-black pt-4 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <h2 className="text-[20px] font-bold uppercase leading-none tracking-[-0.02em]">{title}</h2>
+    <section className="grid gap-x-10 gap-y-4 border-t border-line pt-4 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <h2 className="font-serif text-[23px] font-normal leading-none tracking-[-0.01em]">{title}</h2>
       <div>{children}</div>
     </section>
   )
@@ -92,10 +92,10 @@ export function AccountHome({ customer, orders, invite = null }: { customer: Htt
   const addresses = customer.addresses ?? []
   return (
     <div className={`space-y-10 ${pending ? "opacity-60" : ""}`}>
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-black pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
         <div>
           <p className="caps mb-2">{customer.email}</p>
-          <h1 className="text-[34px] font-bold uppercase leading-[0.92] tracking-[-0.03em] lg:text-[54px]">Hello{customer.first_name ? `, ${customer.first_name}` : ""}</h1>
+          <h1 className="font-serif text-[39px] font-normal leading-[1] tracking-[-0.01em] lg:text-[59px]">Hello{customer.first_name ? `, ${customer.first_name}` : ""}</h1>
         </div>
         <button
           type="button"
@@ -115,20 +115,20 @@ export function AccountHome({ customer, orders, invite = null }: { customer: Htt
 
       <Section title="Your orders">
         {orders.length ? (
-          <ul className="border-t border-black">
+          <ul className="border-t border-line">
             {orders.map((o) => (
               <li key={o.id}>
-                <Link href={`/account/orders/${o.id}`} className="flex flex-wrap items-center gap-4 border-b border-black py-3 hover:bg-chalk">
+                <Link href={`/account/orders/${o.id}`} className="flex flex-wrap items-center gap-4 border-b border-line py-3 hover:bg-chalk">
                   <span className="flex">
                     {o.items.slice(0, 3).map((i) => (
-                      <span key={i.id} className="relative -ml-px h-14 w-14 border border-black bg-white first:ml-0">
+                      <span key={i.id} className="relative -ml-px h-14 w-14 border border-line bg-white first:ml-0">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         {i.thumbnail && <img src={i.thumbnail} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-contain" />}
                       </span>
                     ))}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[16px] font-bold uppercase leading-tight">Order #{o.display_id}</span>
+                    <span className="block font-serif text-[19px] font-normal leading-tight">Order #{o.display_id}</span>
                     <span className="block text-[12px] text-black/60">
                       {orderDate(o.created_at)} · {o.items.reduce((n, i) => n + i.quantity, 0)} {o.items.reduce((n, i) => n + i.quantity, 0) === 1 ? "piece" : "pieces"}
                     </span>
@@ -165,7 +165,7 @@ export function AccountHome({ customer, orders, invite = null }: { customer: Htt
         {addresses.length ? (
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {addresses.map((a) => (
-              <li key={a.id} className="border border-black p-4 text-[13px] leading-[1.5]">
+              <li key={a.id} className="border border-line p-4 text-[13px] leading-[1.5]">
                 <p className="caps">{[a.first_name, a.last_name].filter(Boolean).join(" ")}</p>
                 <p>{[a.address_1, a.address_2].filter(Boolean).join(", ")}</p>
                 <p>{[a.city, a.province, a.postal_code, a.country_code && a.country_code !== "in" ? a.country_code.toUpperCase() : null].filter(Boolean).join(", ")}</p>

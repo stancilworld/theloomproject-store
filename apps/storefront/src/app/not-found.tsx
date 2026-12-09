@@ -1,5 +1,4 @@
 import type { Metadata } from "next"
-import { CursorLabel } from "@/components/loom/cursor"
 import { NotFoundView } from "@/components/loom/not-found-view"
 import { SiteShell } from "@/components/loom/site-shell"
 
@@ -14,7 +13,6 @@ export default function NotFound() {
       <main id="main">
         <NotFoundView />
       </main>
-      <CursorLabel />
     </>
   )
 }

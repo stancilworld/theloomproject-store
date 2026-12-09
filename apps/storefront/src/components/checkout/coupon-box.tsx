@@ -53,9 +53,9 @@ export function CouponBox({ cart, onCart }: { cart: Cart; onCart: (c: Cart) => v
   }, [])
 
   return (
-    <div className="border-t border-black px-4 py-3">
+    <div className="border-t border-line px-4 py-3">
       {applied.map((p) => (
-        <div key={p.id} className="mb-2 flex items-center justify-between gap-3 border border-black px-3 py-2 text-[13px]">
+        <div key={p.id} className="mb-2 flex items-center justify-between gap-3 border border-line px-3 py-2 text-[13px]">
           <span>
             Code <strong className="font-bold tracking-wide">{p.code}</strong> applied
           </span>
@@ -105,7 +105,7 @@ export function CouponBox({ cart, onCart }: { cart: Cart; onCart: (c: Cart) => v
             placeholder="Discount code"
             aria-invalid={!!error}
             aria-describedby={error ? "discount-code-error" : undefined}
-            className="h-[40px] min-w-0 flex-1 border border-black bg-white px-3 text-[14px] uppercase tracking-wide outline-none placeholder:normal-case placeholder:tracking-normal"
+            className="h-[40px] min-w-0 flex-1 border border-line bg-white px-3 text-[14px] uppercase tracking-wide outline-none placeholder:normal-case placeholder:tracking-normal"
           />
           <button type="submit" disabled={busy || !code.trim()} className="caps h-[40px] bg-black px-4 text-white disabled:opacity-40">
             {busy ? "Checking…" : "Apply"}

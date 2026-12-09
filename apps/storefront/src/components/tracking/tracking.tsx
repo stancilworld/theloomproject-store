@@ -216,7 +216,7 @@ function TagCheck({ nonce }: { nonce: string }) {
     linkedin: "LinkedIn Insight Tag",
   }
   return (
-    <div role="status" className="fixed inset-x-4 bottom-4 z-[70] mx-auto max-w-[460px] border border-black bg-white p-5 shadow-[6px_6px_0_rgba(0,0,0,0.9)]">
+    <div role="status" className="fixed inset-x-4 bottom-4 z-[70] mx-auto max-w-[460px] border border-line bg-white p-5 shadow-[6px_6px_0_rgba(0,0,0,0.9)]">
       <p className="text-[17px] font-extrabold tracking-tight">{state.done ? "Tag test finished" : "Testing your tags…"}</p>
       <ul className="mt-2 space-y-1 text-[14px]">
         {state.lines.map((l) => (

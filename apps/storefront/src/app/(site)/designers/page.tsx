@@ -13,22 +13,18 @@ export default async function DesignersPage() {
   return (
     <>
       <div className="px-[var(--edge)] pb-5 pt-[calc(var(--header-h)+var(--edge)*2+20px)] lg:pt-[calc(var(--header-h)+var(--edge)*2+36px)]">
-        <h1 className="text-[44px] font-bold uppercase leading-[0.9] tracking-[-0.035em] lg:text-[72px]">Designers</h1>
+        <h1 className="font-serif text-[51px] font-normal leading-[1] tracking-[-0.01em] lg:text-[79px]">Designers</h1>
         <p className="caps mt-3">
           {designers.length} {designers.length === 1 ? "studio" : "studios"} and makers
         </p>
       </div>
       {designers.length ? (
-        <div className="lp-tiles border-t border-black">
+        <div className="lp-tiles border-t border-line">
           {designers.map((d, i) => (
             <Link
               key={d.handle}
               href={`/designers/${d.handle}`}
               className="lp-tile"
-              data-mono=""
-              data-cursor-title={d.name}
-              data-cursor-sub={[d.role, d.location].filter(Boolean).join(" · ") || undefined}
-              data-cursor-big=""
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {d.portrait_url && <img src={d.portrait_url} alt={d.name} loading={i < 4 ? "eager" : "lazy"} />}
@@ -37,7 +33,7 @@ export default async function DesignersPage() {
           ))}
         </div>
       ) : (
-        <p className="border-t border-black px-[var(--edge)] py-12 text-[15px]">Designers appear here once they are added in the admin, under Studio.</p>
+        <p className="border-t border-line px-[var(--edge)] py-12 text-[15px]">Designers appear here once they are added in the admin, under Studio.</p>
       )}
       <Footer nav={nav} />
     </>

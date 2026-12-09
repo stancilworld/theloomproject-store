@@ -68,11 +68,11 @@ export function PushPrompt({ afterSeconds }: { afterSeconds: number }) {
 
   if (!show) return null
   return (
-    <div role="dialog" aria-labelledby="push-title" className="fixed bottom-[var(--edge)] left-[var(--edge)] right-[var(--edge)] z-50 max-w-[380px] border border-black bg-white p-4 sm:right-auto">
+    <div role="dialog" aria-labelledby="push-title" className="fixed bottom-[var(--edge)] left-[var(--edge)] right-[var(--edge)] z-50 max-w-[380px] border border-line bg-white p-4 sm:right-auto">
       <button type="button" onClick={later} aria-label="Close" className="absolute right-2 top-2 grid h-8 w-8 place-items-center hover:bg-chalk">
         <CloseIcon size={14} />
       </button>
-      <p id="push-title" className="pr-6 text-[18px] font-bold uppercase leading-tight tracking-[-0.01em]">
+      <p id="push-title" className="pr-6 font-serif text-[21px] font-normal leading-tight tracking-[-0.01em]">
         A note when new pieces leave the loom?
       </p>
       <p className="mt-1 text-[13px] text-muted">A few notifications a month. Turn them off any time in your browser.</p>

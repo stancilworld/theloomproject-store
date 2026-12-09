@@ -52,9 +52,9 @@ async function Article({ params }: { params: Promise<{ handle: string }> }) {
             </>
           )}
         </p>
-        <h1 className="mt-2 text-[36px] font-bold uppercase leading-[0.92] tracking-[-0.03em] lg:text-[46px]">{a.title}</h1>
+        <h1 className="mt-2 font-serif text-[41px] font-normal leading-[1] tracking-[-0.01em] lg:text-[51px]">{a.title}</h1>
         {a.excerpt && <p className="mt-4 text-[17px] font-medium leading-[1.35]">{a.excerpt}</p>}
-        <div className="mt-6 border-t border-black pt-6">
+        <div className="mt-6 border-t border-line pt-6">
           <ArticleBody html={a.body_html} className="news-body text-[15px]" currency={currencyOf(shipTo)} />
         </div>
         {features.share_buttons.enabled && <ShareButtons path={`/news/${a.handle}`} title={a.title} className="mt-8" />}

@@ -56,7 +56,7 @@ function Details({ rows }: { rows: [string, string][] }) {
   return (
     <dl>
       {rows.map(([k, v]) => (
-        <div key={k} className="flex justify-between gap-6 border-b border-black py-2.5">
+        <div key={k} className="flex justify-between gap-6 border-b border-line py-2.5">
           <dt className="caps">{k}</dt>
           <dd className="text-right text-[13px]">{v}</dd>
         </div>
@@ -168,11 +168,11 @@ async function Product({ params }: { params: Promise<{ handle: string }> }) {
       title: "Exhibitions",
       slides: shownIn.filter((e) => e.cover_url).map((e) => ({ url: e.cover_url!, caption: [e.title, e.venue, e.year].filter(Boolean).join(", ") })),
       content: (
-        <ul className="border-t border-black">
+        <ul className="border-t border-line">
           {shownIn.map((e) => (
-            <li key={e.handle} className="border-b border-black">
+            <li key={e.handle} className="border-b border-line">
               <Link href={`/exhibitions/${e.handle}`} className="flex items-baseline justify-between gap-4 py-3 hover:underline">
-                <span className="text-[16px] font-bold uppercase">{e.title}</span>
+                <span className="font-serif text-[19px] font-normal">{e.title}</span>
                 <span className="caps shrink-0">{[e.city, e.year].filter(Boolean).join(", ")}</span>
               </Link>
             </li>
@@ -188,10 +188,10 @@ async function Product({ params }: { params: Promise<{ handle: string }> }) {
       label: "Questions",
       title: "Questions",
       content: (
-        <div className="border-t border-black">
+        <div className="border-t border-line">
           {faq.map((x) => (
-            <details key={x.q} className="group border-b border-black py-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[14px] font-bold uppercase">
+            <details key={x.q} className="group border-b border-line py-3">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-[17px] font-normal">
                 {x.q}
                 <span aria-hidden="true" className="transition-transform group-open:rotate-45">
                   +

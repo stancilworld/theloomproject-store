@@ -8,7 +8,7 @@ import { track } from "@/lib/tracking/engine"
 type Value = string | boolean | string[]
 
 const box =
-  "w-full border border-black bg-white px-3 text-[14px] outline-none placeholder:text-black/35 focus:shadow-[inset_0_0_0_1px_#000]"
+  "w-full border border-line bg-white px-3 text-[14px] outline-none placeholder:text-black/35 focus:border-black"
 
 const empty = (f: ContactField): Value => (f.type === "checkbox" ? false : f.type === "checkboxes" ? [] : "")
 
@@ -74,7 +74,7 @@ export function ContactForm({ page, about = null }: { page: ContactPage; about?:
   if (state === "sent") {
     return (
       <div data-contact-sent className="flex min-h-[240px] flex-col items-start justify-center" role="status">
-        <h2 className="text-[26px] font-bold uppercase leading-none tracking-[-0.02em]">{page.success_title || "Thank you"}</h2>
+        <h2 className="font-serif text-[30px] font-normal leading-none tracking-[-0.01em]">{page.success_title || "Thank you"}</h2>
         <p className="mt-3 max-w-[520px] text-[14px] leading-[1.5]">{page.success_text}</p>
         <button
           type="button"
@@ -92,7 +92,7 @@ export function ContactForm({ page, about = null }: { page: ContactPage; about?:
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col">
-      {page.form_title && <h2 className="border-b border-black pb-2 text-[22px] font-bold uppercase tracking-[-0.02em]">{page.form_title}</h2>}
+      {page.form_title && <h2 className="border-b border-line pb-2 font-serif text-[25px] font-normal tracking-[-0.01em]">{page.form_title}</h2>}
       {/* Robots fill this in; people never see it. */}
       <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
         <label>
@@ -198,7 +198,7 @@ function Question({ f, value, error, onChange }: { f: ContactField; value: Value
           value={String(value)}
           maxLength={5000}
           onChange={(e) => onChange(e.target.value)}
-          className={`min-h-[140px] w-full border border-black bg-white px-3 py-2.5 text-[14px] leading-[1.5] outline-none placeholder:text-black/35 focus:shadow-[inset_0_0_0_1px_#000] ${red}`}
+          className={`min-h-[140px] w-full border border-line bg-white px-3 py-2.5 text-[14px] leading-[1.5] outline-none placeholder:text-black/35 focus:border-black ${red}`}
           {...aria}
         />
       ) : f.type === "select" ? (
@@ -244,7 +244,7 @@ function Tick({ on, error, square }: { on: boolean; error: boolean; square?: boo
   return (
     <span
       aria-hidden="true"
-      className={`mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center border peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-black ${error ? "border-love" : "border-black"} ${on && square ? "bg-black" : "bg-white"}`}
+      className={`mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center border peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-black ${error ? "border-love" : "border-line"} ${on && square ? "bg-black" : "bg-white"}`}
     >
       {on &&
         (square ? (

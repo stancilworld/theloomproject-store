@@ -267,10 +267,10 @@ export const handleReferralOrder = async (c: MedusaContainer, orderId: string) =
 
 // A sample of one automatic email, sent to the admin from the settings page.
 export const sampleMail = (kind: keyof Automations, mail: Mail, to: string) => {
-  const items: MailItem[] = [{ title: "TAANA Lounge chair", subtitle: "Saffron / Sheesham Wood", image: "/samples/history-family.webp", href: "/shop" }]
+  const items: MailItem[] = [{ title: "Taana lounge chair", subtitle: "Saffron / Sheesham Wood", image: "/samples/history-family.webp", href: "/shop" }]
   const opts: Parameters<typeof buildMail>[1] = { name: "Ravi", link: "/shop", marketing: kind === "welcome" || kind === "win_back" || kind === "abandoned_cart" ? { email: to } : undefined }
   if (kind === "abandoned_cart" || kind === "back_in_stock" || kind === "review_request") opts.items = items
-  if (kind === "back_in_stock" || kind === "review_request") opts.product = "TAANA Lounge chair"
+  if (kind === "back_in_stock" || kind === "review_request") opts.product = "Taana lounge chair"
   if (kind === "referral_reward") opts.code = "THANKS-SAMPLE"
   const m = buildMail(mail, opts)
   return { ...m, subject: `[Sample] ${m.subject}` }

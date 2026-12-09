@@ -66,7 +66,7 @@ const WOOD_CARE = "Wipe the wood with a dry, soft cloth. Once or twice a year, a
 export const PRODUCTS: SampleProduct[] = [
   {
     handle: "taana-lounge-chair",
-    title: "TAANA",
+    title: "Taana",
     subtitle: "Lounge chair",
     category: "Seating",
     collection: "signature-weaves",
@@ -95,7 +95,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "baana-bench",
-    title: "BAANA",
+    title: "Baana",
     subtitle: "Woven bench",
     category: "Seating",
     collection: "everyday-craft",
@@ -123,7 +123,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "khaat-daybed",
-    title: "KHAAT",
+    title: "Khaat",
     subtitle: "Woven daybed",
     category: "Beds & Daybeds",
     collection: "signature-weaves",
@@ -149,7 +149,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "gola-pouf",
-    title: "GOLA",
+    title: "Gola",
     subtitle: "Coiled pouf",
     category: "Seating",
     collection: "everyday-craft",
@@ -174,7 +174,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "bunai-pendant",
-    title: "BUNAI",
+    title: "Bunai",
     subtitle: "Woven pendant lamp",
     category: "Lighting",
     collection: "everyday-craft",
@@ -199,7 +199,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "chakra-rug",
-    title: "CHAKRA",
+    title: "Chakra",
     subtitle: "Round coiled rug",
     category: "Rugs",
     collection: "signature-weaves",
@@ -231,7 +231,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "peti-side-table",
-    title: "PETI",
+    title: "Peti",
     subtitle: "Woven side table",
     category: "Tables",
     collection: "everyday-craft",
@@ -256,7 +256,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "jharokha-mirror",
-    title: "JHAROKHA",
+    title: "Jharokha",
     subtitle: "Arched floor mirror",
     category: "Objects",
     collection: "signature-weaves",
@@ -281,7 +281,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "loop-coat-stand",
-    title: "LOOP",
+    title: "Loop",
     subtitle: "Coat stand",
     category: "Storage",
     collection: "everyday-craft",
@@ -306,7 +306,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "kursi-armchair",
-    title: "KURSI",
+    title: "Kursi",
     subtitle: "Woven armchair",
     category: "Seating",
     collection: "everyday-craft",
@@ -333,7 +333,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "tokri-planters",
-    title: "TOKRI",
+    title: "Tokri",
     subtitle: "Coiled planters, set of two",
     category: "Objects",
     collection: "everyday-craft",
@@ -358,7 +358,7 @@ export const PRODUCTS: SampleProduct[] = [
   },
   {
     handle: "tala-shelf",
-    title: "TALA",
+    title: "Tala",
     subtitle: "Open shelf",
     category: "Storage",
     collection: "signature-weaves",

@@ -1,9 +1,8 @@
 import type { GridProduct } from "@/components/loom/product-grid"
-import type { SpaceItem } from "@/components/loom/space"
 import { formatPrice } from "./format"
 import type { ProductCard, StudioCredit } from "./types"
 
-// Product cards shaped for the homepage's Space and Grid, and the Shop.
+// Product cards shaped for the grids of the homepage, the Shop and the studio pages.
 
 const priceLabel = (p: ProductCard) =>
   p.price === null ? null : p.maxPrice && p.maxPrice > p.price ? `From ${formatPrice(p.price, p.currency)}` : formatPrice(p.price, p.currency)
@@ -44,26 +43,4 @@ export const matchesSearch = (p: ProductCard, q: string, extra: string[] = []) =
     .split(/\s+/)
     .filter(Boolean)
     .every((w) => hay.includes(w))
-}
-
-// Every colour of every product floats separately, so the Space feels full.
-export const spaceItems = (cards: ProductCard[], studio: Record<string, StudioCredit>): SpaceItem[] => {
-  const out: SpaceItem[] = []
-  const lists = cards.filter((p) => p.price !== null).map((p) => (p.images?.length ? p.images : p.thumbnail ? [{ colour: null, url: p.thumbnail }] : []).map((img) => ({ p, img })))
-  // Interleave: first colour of each product, then the second colours, and so on.
-  const longest = Math.max(0, ...lists.map((l) => l.length))
-  for (let k = 0; k < longest; k++) {
-    for (const l of lists) {
-      const e = l[k]
-      if (!e) continue
-      out.push({
-        key: `${e.p.id}-${k}`,
-        handle: e.p.handle,
-        title: e.p.title,
-        sub: creditOf(e.p, studio),
-        image: e.img.url,
-      })
-    }
-  }
-  return out
 }

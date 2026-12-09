@@ -13,15 +13,22 @@ import { getMarketingConfig, getSiteConfig, getSiteIcons, getSiteNavigation } fr
 import { ListProvider } from "@/lib/list"
 import { BRAND, SITE_URL } from "@/lib/site"
 
-// Jost (SIL Open Font License, src/fonts/Jost-OFL.txt): a geometric sans in one variable file,
-// served from this site with the page so text never flashes in another font.
-const jost = localFont({
+// Two typefaces (SIL Open Font License, src/fonts/*-OFL.txt), served from this site with the
+// page so text never flashes in another font: Instrument Serif for names and headings,
+// Hanken Grotesk for everything else.
+const serif = localFont({
   src: [
-    { path: "../fonts/jost-variable.woff2", weight: "100 900", style: "normal" },
-    { path: "../fonts/jost-variable-ext.woff2", weight: "100 900", style: "normal" },
+    { path: "../fonts/instrument-serif.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/instrument-serif-italic.woff2", weight: "400", style: "italic" },
   ],
   display: "swap",
-  variable: "--font-jost",
+  variable: "--font-instrument",
+  fallback: ["Georgia", "Times New Roman", "serif"],
+})
+const sans = localFont({
+  src: [{ path: "../fonts/hanken-grotesk-variable.woff2", weight: "100 900", style: "normal" }],
+  display: "swap",
+  variable: "--font-grotesk",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 })
 
@@ -45,7 +52,7 @@ const BASE_METADATA: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#f4f1ea",
   width: "device-width",
   initialScale: 1,
 }
@@ -97,7 +104,7 @@ async function OrganizationData() {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [marketing, icons] = await Promise.all([getMarketingConfig(), getSiteIcons()])
   return (
-    <html lang="en-IN" className={`antialiased ${jost.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`antialiased ${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <body className="min-h-screen">
         <SiteArtProvider icons={icons}>
           <ListProvider>{children}</ListProvider>

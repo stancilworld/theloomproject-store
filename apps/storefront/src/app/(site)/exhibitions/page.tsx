@@ -15,12 +15,12 @@ export default async function ExhibitionsPage() {
   return (
     <>
       <div className="px-[var(--edge)] pb-5 pt-[calc(var(--header-h)+var(--edge)*2+20px)] lg:pt-[calc(var(--header-h)+var(--edge)*2+36px)]">
-        <h1 className="text-[44px] font-bold uppercase leading-[0.9] tracking-[-0.035em] lg:text-[72px]">Exhibitions</h1>
+        <h1 className="font-serif text-[51px] font-normal leading-[1] tracking-[-0.01em] lg:text-[79px]">Exhibitions</h1>
       </div>
       {rows.length ? (
         <ExhibitionIndex rows={rows} />
       ) : (
-        <p className="border-t border-black px-[var(--edge)] py-12 text-[15px]">Exhibitions appear here once they are added in the admin, under Studio.</p>
+        <p className="border-t border-line px-[var(--edge)] py-12 text-[15px]">Exhibitions appear here once they are added in the admin, under Studio.</p>
       )}
       <Footer nav={nav} />
     </>

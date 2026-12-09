@@ -50,11 +50,11 @@ async function Designer({ params }: { params: Promise<{ handle: string }> }) {
       </section>
       <aside className="lp-split-side">
         <p className="caps">Designer</p>
-        <h1 className="mt-2 text-[40px] font-bold uppercase leading-[0.9] tracking-[-0.035em] lg:text-[52px]">{d.name}</h1>
+        <h1 className="mt-2 font-serif text-[46px] font-normal leading-[1] tracking-[-0.01em] lg:text-[57px]">{d.name}</h1>
         {facts.length > 0 && (
-          <dl className="mt-6 border-t border-black">
+          <dl className="mt-6 border-t border-line">
             {facts.map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-6 border-b border-black py-2.5">
+              <div key={k} className="flex justify-between gap-6 border-b border-line py-2.5">
                 <dt className="caps">{k}</dt>
                 <dd className="text-right text-[13px]">{v}</dd>
               </div>
@@ -72,7 +72,7 @@ async function Designer({ params }: { params: Promise<{ handle: string }> }) {
             ))}
           </div>
         )}
-        <h2 className="mt-12 border-b border-black pb-2 text-[22px] font-bold uppercase tracking-[-0.02em]">
+        <h2 className="mt-12 border-b border-line pb-2 font-serif text-[25px] font-normal tracking-[-0.01em]">
           Pieces <sup className="text-[11px]">{pieces.length}</sup>
         </h2>
         {pieces.length ? <div className="mt-4"><ProductGrid products={pieces} compact /></div> : <p className="mt-4 text-[13px] text-black/60">New pieces are on the loom.</p>}

@@ -341,7 +341,7 @@ export default async function initial_data_seed({ container }: { container: Medu
   logger.info("Adding site content...")
 
   await content.createContentBlocks([
-    { section: "intro", title: "Woven furniture, made by hand.", body: "Scroll to move through the collection." },
+    { section: "intro", title: "Woven furniture, made by hand.", body: "Chairs, daybeds, lamps and rugs wound in cotton cord over solid wood frames, one piece at a time." },
     {
       section: "newsletter",
       title: "News from the workshop",

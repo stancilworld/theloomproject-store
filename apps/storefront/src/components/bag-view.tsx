@@ -23,7 +23,7 @@ function Item({ line, currency, onChange }: { line: Line; currency: string; onCh
   const selected = isSelected(line)
   const removed = () => track("RemoveFromCart", { value: Number(line.unit_price ?? 0) * line.quantity, currency: currency.toUpperCase(), items: [lineItem(line)] })
   return (
-    <li className={`grid grid-cols-[28px_92px_minmax(0,1fr)] gap-x-3 border-b border-black py-4 sm:grid-cols-[28px_132px_minmax(0,1fr)_auto] sm:gap-x-5 ${selected ? "" : "text-black/55"}`}>
+    <li className={`grid grid-cols-[28px_92px_minmax(0,1fr)] gap-x-3 border-b border-line py-4 sm:grid-cols-[28px_132px_minmax(0,1fr)_auto] sm:gap-x-5 ${selected ? "" : "text-black/55"}`}>
       <button
         type="button"
         role="checkbox"
@@ -31,22 +31,22 @@ function Item({ line, currency, onChange }: { line: Line; currency: string; onCh
         aria-label={`Buy ${line.product_title} now`}
         title={selected ? "In this order" : "Kept for later"}
         onClick={() => onChange(() => setLineSelected(line.id, !selected))}
-        className="mt-1 flex h-[18px] w-[18px] items-center justify-center border border-black"
+        className="mt-1 flex h-[18px] w-[18px] items-center justify-center border border-line"
       >
         {selected && <span className="h-[10px] w-[10px] bg-black" />}
       </button>
-      <Link href={`/products/${line.product_handle}`} className="relative aspect-square w-full border border-black bg-white">
+      <Link href={`/products/${line.product_handle}`} className="relative aspect-square w-full border border-line bg-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {line.thumbnail && <img src={line.thumbnail} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-contain" />}
       </Link>
       <div className="flex min-w-0 flex-col">
-        <Link href={`/products/${line.product_handle}`} className="text-[20px] font-bold uppercase leading-[0.95] tracking-[-0.02em] lg:text-[26px]">
+        <Link href={`/products/${line.product_handle}`} className="font-serif text-[23px] font-normal leading-[1] tracking-[-0.01em] lg:text-[29px]">
           {line.product_title}
         </Link>
         {line.variant_title && line.variant_title !== "Default" && <p className="caps mt-1.5 text-black/60">{line.variant_title}</p>}
         {!selected && <p className="mt-1 text-[12px]">Kept in the bag for later: tick the square to buy it now.</p>}
         <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-4">
-          <div className="flex h-9 items-center border border-black text-black">
+          <div className="flex h-9 items-center border border-line text-black">
             <button type="button" aria-label="One less" className="h-full w-9 hover:bg-chalk" onClick={() => onChange(() => updateLine(line.id, line.quantity - 1))}>
               −
             </button>
@@ -97,8 +97,8 @@ function Totals({ lines, currency }: { lines: Line[]; currency: string }) {
   const tax = sum((l) => l.tax_total ?? 0)
   const india = currency === "inr"
   return (
-    <aside className="h-fit border border-black lg:sticky lg:top-[calc(var(--header-h)+var(--edge)*2)]" aria-labelledby="bag-total">
-      <h2 id="bag-total" className="caps border-b border-black px-4 py-3">
+    <aside className="h-fit border border-line lg:sticky lg:top-[calc(var(--header-h)+var(--edge)*2)]" aria-labelledby="bag-total">
+      <h2 id="bag-total" className="caps border-b border-line px-4 py-3">
         Order · {count} {count === 1 ? "piece" : "pieces"}
       </h2>
       <dl className="space-y-2.5 px-4 py-4 text-[13px]">
@@ -125,7 +125,7 @@ function Totals({ lines, currency }: { lines: Line[]; currency: string }) {
           <dd>{india ? "Free" : "At checkout"}</dd>
         </div>
       </dl>
-      <div className="flex items-baseline justify-between border-t border-black px-4 py-4">
+      <div className="flex items-baseline justify-between border-t border-line px-4 py-4">
         <span className="caps">Total</span>
         <span className="text-[24px] font-bold tracking-[-0.02em]">{formatPrice(total, currency)}</span>
       </div>
@@ -170,7 +170,7 @@ export function BagView({ cart }: { cart: HttpTypes.StoreCart | null }) {
     <div className={pending ? "opacity-60 transition-opacity" : ""}>
       {lines.length ? (
         <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
-          <ul className="border-t border-black">
+          <ul className="border-t border-line">
             {lines.map((l) => (
               <Item key={l.id} line={l} currency={currency} onChange={run} />
             ))}

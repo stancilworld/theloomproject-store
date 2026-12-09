@@ -11,28 +11,8 @@ import { formatPrice } from "@/lib/format"
 import type { ShipTo } from "@/lib/region"
 import { setShipTo } from "@/lib/region-actions"
 import { track } from "@/lib/tracking/engine"
-import { BagIcon, CloseIcon, GlobeIcon, MailIcon, MenuIcon, SearchIcon } from "./icons"
+import { CloseIcon, GlobeIcon, MailIcon, MenuIcon, SearchIcon } from "./icons"
 import { Logo, Wordmark } from "./wordmark"
-
-// Pages laid out in two columns (pictures + a side column): the header box moves into the
-// side column on large screens.
-const SPLIT = [/^\/products\/[^/]+$/, /^\/history(\/[^/]+)?$/, /^\/contact$/, /^\/news\/[^/]+$/, /^\/designers\/[^/]+$/, /^\/exhibitions\/[^/]+$/]
-export const isSplit = (path: string) => SPLIT.some((r) => r.test(path))
-
-// What the header box shows in the middle on each page (the logo where there's no title).
-const TITLES: [RegExp, string][] = [
-  [/^\/history/, "History"],
-  [/^\/designers/, "Designers"],
-  [/^\/exhibitions/, "Exhibitions"],
-  [/^\/news/, "News"],
-  [/^\/contact/, "Contact"],
-  [/^\/help/, "Help"],
-  [/^\/cart/, "Bag"],
-  [/^\/checkout/, "Checkout"],
-  [/^\/account/, "Account"],
-  [/^\/list/, "Saved"],
-  [/^\/order/, "Your order"],
-]
 
 export type ShellProps = {
   logo: string | null
@@ -72,7 +52,7 @@ function SearchBox({ onClose }: { onClose: () => void }) {
     }
   }, [term])
   return (
-    <div className="border-t border-black">
+    <div className="border-t border-line">
       <form
         role="search"
         onSubmit={(e) => {
@@ -99,16 +79,16 @@ function SearchBox({ onClose }: { onClose: () => void }) {
         {busy && <span className="caps text-black/40">…</span>}
       </form>
       {shown.length > 0 && (
-        <ul className="max-h-[52svh] overflow-y-auto border-t border-black">
+        <ul className="max-h-[52svh] overflow-y-auto border-t border-line">
           {shown.map((r) => (
-            <li key={r.handle} className="border-b border-black last:border-b-0">
+            <li key={r.handle} className="border-b border-line last:border-b-0">
               <Link href={`/products/${r.handle}`} onClick={onClose} className="flex items-center gap-3 px-3 py-2 hover:bg-chalk">
                 <span className="relative h-14 w-14 shrink-0 bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {r.image && <img src={r.image} alt="" className="absolute inset-0 h-full w-full object-contain" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-bold uppercase leading-tight">{r.title}</span>
+                  <span className="block truncate font-serif text-[18px] font-normal leading-tight">{r.title}</span>
                   {r.subtitle && <span className="block truncate text-[12px] text-black/60">{r.subtitle}</span>}
                 </span>
                 <span className="caps shrink-0">{formatPrice(r.price, r.currency)}</span>
@@ -117,7 +97,7 @@ function SearchBox({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
       )}
-      {term.length >= 2 && !busy && shown.length === 0 && <p className="border-t border-black px-4 py-4 text-[13px] text-black/60">Nothing matches “{q.trim()}”.</p>}
+      {term.length >= 2 && !busy && shown.length === 0 && <p className="border-t border-line px-4 py-4 text-[13px] text-black/60">Nothing matches “{q.trim()}”.</p>}
     </div>
   )
 }
@@ -137,18 +117,18 @@ function NewsletterBox({ title, body, button }: ShellProps["newsletter"]) {
     }
   }
   return (
-    <div className="border-t border-black px-5 py-6 text-center">
-      <p className="text-[22px] font-bold uppercase leading-none tracking-[-0.02em]">{title}</p>
+    <div className="border-t border-line px-5 py-6 text-center">
+      <p className="font-serif text-[25px] font-normal leading-none tracking-[-0.01em]">{title}</p>
       {body && <p className="mx-auto mt-3 max-w-[320px] text-[13px] text-black/70">{body}</p>}
       {state === "done" ? (
         <p className="mt-5 caps">Thank you. You&apos;re on the list.</p>
       ) : (
-        <form onSubmit={submit} className="mt-5 flex border border-black">
+        <form onSubmit={submit} className="mt-5 flex border border-line">
           <label htmlFor="lp-news" className="sr-only">
             Email
           </label>
           <input id="lp-news" name="email" type="email" required autoComplete="email" placeholder="Your email" className="h-11 min-w-0 flex-1 bg-white px-3 text-[14px] outline-none" />
-          <button type="submit" disabled={state === "sending"} className="caps h-11 shrink-0 border-l border-black bg-black px-4 text-white disabled:opacity-60">
+          <button type="submit" disabled={state === "sending"} className="caps h-11 shrink-0 border-l border-line bg-black px-4 text-white disabled:opacity-60">
             {state === "sending" ? "…" : button || "Subscribe"}
           </button>
         </form>
@@ -184,12 +164,12 @@ function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     <aside
       aria-label="Bag"
       aria-hidden={!open}
-      className={`fixed inset-y-0 right-0 z-[66] flex w-full max-w-[var(--side-w)] flex-col border-l border-black bg-white transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] max-lg:max-w-[440px] ${
+      className={`fixed inset-y-0 right-0 z-[66] flex w-full max-w-[var(--side-w)] flex-col border-l border-line bg-white transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] max-lg:max-w-[440px] ${
         open ? "translate-x-0" : "pointer-events-none translate-x-full"
       }`}
     >
-      <div className="flex h-[calc(var(--edge)*2+var(--header-h))] shrink-0 items-center justify-between border-b border-black px-[var(--edge)]">
-        <p className="text-[22px] font-bold uppercase tracking-[-0.02em]">Bag{bag?.count ? ` (${bag.count})` : ""}</p>
+      <div className="flex h-[calc(var(--edge)*2+var(--header-h))] shrink-0 items-center justify-between border-b border-line px-[var(--edge)]">
+        <p className="font-serif text-[25px] font-normal tracking-[-0.01em]">Bag{bag?.count ? ` (${bag.count})` : ""}</p>
         <button type="button" onClick={onClose} className="lp-square" aria-label="Close the bag">
           <CloseIcon size={18} />
         </button>
@@ -207,14 +187,14 @@ function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
         ) : (
           <ul>
             {bag.items.map((l) => (
-              <li key={l.id} className="flex gap-4 border-b border-black px-[var(--edge)] py-4">
-                <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="relative h-[88px] w-[88px] shrink-0 border border-black bg-white">
+              <li key={l.id} className="flex gap-4 border-b border-line px-[var(--edge)] py-4">
+                <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="relative h-[88px] w-[88px] shrink-0 border border-line bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {l.thumbnail && <img src={l.thumbnail} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-contain" />}
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-start justify-between gap-3">
-                    <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="text-[16px] font-bold uppercase leading-tight">
+                    <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="font-serif text-[19px] font-normal leading-tight">
                       {l.title}
                     </Link>
                     <span className="caps shrink-0">{formatPrice(l.total, currency)}</span>
@@ -222,7 +202,7 @@ function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
                   {l.variant && <p className="mt-0.5 text-[12px] text-black/60">{l.variant}</p>}
                   {!l.selected && <p className="mt-0.5 text-[12px] text-black/60">Saved for later (not in this order)</p>}
                   <div className="mt-auto flex items-center justify-between pt-3">
-                    <div className="flex h-8 items-center border border-black">
+                    <div className="flex h-8 items-center border border-line">
                       <button type="button" aria-label="One less" className="h-full w-8" onClick={() => change(() => updateLine(l.id, l.quantity - 1))}>
                         −
                       </button>
@@ -242,7 +222,7 @@ function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
         )}
       </div>
       {bag && bag.items.length > 0 && (
-        <div className="shrink-0 border-t border-black px-[var(--edge)] py-5">
+        <div className="shrink-0 border-t border-line px-[var(--edge)] py-5">
           <div className="flex items-baseline justify-between">
             <span className="caps">Subtotal</span>
             <span className="text-[20px] font-bold">{formatPrice(bag.item_total, currency)}</span>
@@ -351,8 +331,6 @@ export function Shell(props: ShellProps) {
   const [bagOpen, setBagOpen] = useState(false)
   const [count, setCount] = useState(0)
   const [shipping, startShip] = useTransition()
-  const split = isSplit(pathname)
-  const title = TITLES.find(([r]) => r.test(pathname))?.[1] ?? null
 
   // Close everything when the page changes (set while rendering, React's way to reset state
   // when a value changes).
@@ -421,50 +399,53 @@ export function Shell(props: ShellProps) {
     <>
       <Preloader logo={props.logo} />
       <div className="lp-blur" data-open={anything ? "" : undefined} onClick={() => (setDrop(null), setBagOpen(false))} aria-hidden="true" />
-      <header className="lp-header" data-split={split ? "" : undefined} style={drop ? { zIndex: 62 } : undefined}>
+      <header className="lp-header" style={drop ? { zIndex: 62 } : undefined}>
         <div className="lp-header-row">
-          <div className="flex items-center">
+          <Link href="/" className="lp-logo" aria-label="The Loom Project, home">
+            <Logo src={props.logo} className="max-h-[28px] w-auto" />
+          </Link>
+          <nav aria-label="Main" className="lp-nav">
+            {links.map((l) => (
+              <Link key={l.href + l.label} href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex items-center justify-end gap-1 lg:gap-4">
             <button
               type="button"
-              className="lp-icon-btn -ml-1"
-              aria-label={drop === "menu" || drop === "newsletter" ? "Close the menu" : "Open the menu"}
-              aria-expanded={drop === "menu" || drop === "newsletter"}
-              onClick={() => toggle("menu")}
+              disabled={shipping}
+              onClick={() => ship(props.shipTo === "in" ? "intl" : "in")}
+              className="lp-bar-text max-lg:hidden disabled:opacity-50"
+              title="Prices and delivery for your country"
             >
-              {drop === "menu" || drop === "newsletter" ? <CloseIcon /> : <MenuIcon />}
+              {shipping ? "…" : props.shipTo === "in" ? "India ₹" : "World $"}
             </button>
-          </div>
-          <Link href="/" className="group lp-logo relative" aria-label="The Loom Project, home">
-            {title && !drop ? (
-              <>
-                <span className="lp-page-title transition-opacity duration-150 group-hover:opacity-0">{title}</span>
-                <span className="absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-150 group-hover:opacity-100">
-                  <Logo src={props.logo} className="max-h-[24px] w-auto" />
-                </span>
-              </>
-            ) : (
-              <Logo src={props.logo} className="max-h-[26px] w-auto" />
-            )}
-          </Link>
-          <div className="flex items-center justify-end gap-1">
+            <Link href="/account" className="lp-bar-text max-lg:hidden">
+              {props.signedIn ? "Account" : "Sign in"}
+            </Link>
             <button type="button" className="lp-icon-btn" aria-label={drop === "search" ? "Close search" : "Search"} aria-expanded={drop === "search"} onClick={() => toggle("search")}>
               {drop === "search" ? <CloseIcon size={20} /> : <SearchIcon />}
             </button>
             <button
               type="button"
-              className="lp-icon-btn relative -mr-1"
+              className="lp-bar-text"
               aria-label={count ? `Bag, ${count} item${count === 1 ? "" : "s"}` : "Bag"}
               onClick={() => {
                 setDrop(null)
                 setBagOpen((o) => !o)
               }}
             >
-              <BagIcon />
-              {count > 0 && (
-                <span className="absolute right-0 top-0 flex h-[15px] min-w-[15px] items-center justify-center bg-black px-[3px] text-[9px] font-bold leading-none text-white">
-                  {count > 99 ? "99+" : count}
-                </span>
-              )}
+              Bag<span className="lp-bag-count">{count > 99 ? "99+" : count}</span>
+            </button>
+            <button
+              type="button"
+              className="lp-icon-btn -mr-1 lg:hidden"
+              aria-label={drop === "menu" || drop === "newsletter" ? "Close the menu" : "Open the menu"}
+              aria-expanded={drop === "menu" || drop === "newsletter"}
+              onClick={() => toggle("menu")}
+            >
+              {drop === "menu" || drop === "newsletter" ? <CloseIcon /> : <MenuIcon />}
             </button>
           </div>
         </div>
@@ -474,7 +455,7 @@ export function Shell(props: ShellProps) {
             {drop === "search" && <SearchBox onClose={() => setDrop(null)} />}
             {drop === "newsletter" && <NewsletterBox {...props.newsletter} />}
             {drop === "menu" && (
-              <nav aria-label="Main" className="border-t border-black">
+              <nav aria-label="Menu" className="border-t border-line">
                 <div className="lp-menu-links">
                   {links.map((l) => (
                     <Link key={l.href + l.label} href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>
@@ -482,7 +463,7 @@ export function Shell(props: ShellProps) {
                     </Link>
                   ))}
                 </div>
-                <div className="grid grid-cols-2 border-t border-black">
+                <div className="grid grid-cols-2 border-t border-line">
                   <button
                     type="button"
                     disabled={shipping}
@@ -493,12 +474,12 @@ export function Shell(props: ShellProps) {
                     <GlobeIcon />
                     {shipping ? "…" : props.shipTo === "in" ? "Ship to: India ₹" : "Ship to: World $"}
                   </button>
-                  <button type="button" onClick={() => setDrop("newsletter")} className="caps flex h-12 items-center justify-center gap-2 border-l border-black">
+                  <button type="button" onClick={() => setDrop("newsletter")} className="caps flex h-12 items-center justify-center gap-2 border-l border-line">
                     <MailIcon />
                     Newsletter
                   </button>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-black px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.03em] text-white">
+                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-[13px]">
                   <Link href="/account">{props.signedIn ? "Your account" : "Sign in"}</Link>
                   <Link href="/list">Saved</Link>
                   {props.footer.links.slice(0, 4).map((l) => (
@@ -507,7 +488,7 @@ export function Shell(props: ShellProps) {
                     </Link>
                   ))}
                 </div>
-                <p className="px-4 py-2 text-center text-[10.5px] font-semibold uppercase tracking-[0.02em]">
+                <p className="px-4 pb-4 text-center text-[12px] text-black/55">
                   {props.footer.tagline} · © {new Date().getFullYear()} The Loom Project
                 </p>
               </nav>

@@ -51,16 +51,6 @@ export const MailIcon = ({ className, size = 18 }: P) =>
     </>
   )
 // Space: two crossing loops. Grid: a hash.
-export const SpaceIcon = ({ className, size = 16 }: P) =>
-  svg(
-    size,
-    className,
-    <>
-      <ellipse cx="12" cy="12" rx="9" ry="4.4" stroke="currentColor" strokeWidth="2.4" transform="rotate(-24 12 12)" />
-      <ellipse cx="12" cy="12" rx="9" ry="4.4" stroke="currentColor" strokeWidth="2.4" transform="rotate(24 12 12)" />
-    </>
-  )
-export const GridIcon = ({ className, size = 16 }: P) => svg(size, className, <path d="M8.5 3v18M15.5 3v18M3 8.5h18M3 15.5h18" stroke="currentColor" strokeWidth="2.6" />)
 export const InstagramIcon = ({ className, size = 18 }: P) =>
   svg(
     size,

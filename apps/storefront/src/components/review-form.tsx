@@ -107,7 +107,7 @@ export function ReviewForm({ productId, photos = false }: { productId: string; p
     })
   }
 
-  const field = "mt-1.5 w-full rounded-md border border-rule bg-white px-3 text-[15px] outline-none focus:border-black"
+  const field = "mt-1.5 w-full rounded-md border border-rule bg-white px-3 text-[15px] outline-none focus:border-line"
   return (
     <form
       className="mt-6 space-y-4 rounded-md border border-rule p-4"
@@ -178,7 +178,7 @@ export function ReviewForm({ productId, photos = false }: { productId: string; p
               </div>
             ))}
             {pics.length < 3 && (
-              <label className={`grid h-[72px] w-[72px] cursor-pointer place-items-center rounded-md border border-dashed border-black/40 text-center text-[12px] leading-tight hover:bg-chalk ${uploading ? "opacity-50" : ""}`}>
+              <label className={`grid h-[72px] w-[72px] cursor-pointer place-items-center rounded-md border border-dashed border-line/40 text-center text-[12px] leading-tight hover:bg-chalk ${uploading ? "opacity-50" : ""}`}>
                 {uploading ? "Adding…" : "+ Add photo"}
                 <input
                   type="file"

@@ -2,25 +2,32 @@
 @custom-variant short (@media (max-height: 760px));
 @custom-variant fine (@media (hover: hover) and (pointer: fine));
 
-/* The Loom Project. A white page, black hairlines and a bold geometric type; the colour comes
-   from the products themselves. Square corners everywhere. One warm accent (saffron, the
-   colour of the first cord) is kept for the few things that must stand out. */
+/* The Loom Project. Unbleached-cotton paper, ink text, thin soft rules, a serif for names and
+   headings and a plain grotesk for the rest. One saffron thread (the colour of the first cord)
+   marks what is chosen or current. Square corners. "black" and "white" are the ink and the
+   cotton, so every black/white class in the pages follows the palette. */
 @theme {
-  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-display: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #000000;
-  --color-ink-soft: #1a1a1a;
-  --color-amber: #e8892b;
-  --color-amber-deep: #c96d14;
-  --color-chalk: #f4f3f1;
-  --color-chalk-deep: #e7e5e1;
-  --color-placeholder: #f1f0ee;
-  --color-placeholder-dark: #dedcd8;
-  --color-pill: #f4f3f1;
-  --color-muted: #6b6b6b;
-  --color-rule: #d9d9d9;
+  --color-black: #1d1b17;
+  --color-white: #f4f1ea;
+  --color-paper: #faf8f3;
+  --color-line: rgba(29, 27, 23, 0.2);
+  --color-thread: #c8641c;
+  --color-ink: #1d1b17;
+  --color-ink-soft: #2c2a25;
+  --color-amber: #c8641c;
+  --color-amber-deep: #a9510f;
+  --color-chalk: #ebe6dc;
+  --color-chalk-deep: #dfd8cb;
+  --color-placeholder: #ebe6dc;
+  --color-placeholder-dark: #d9d1c2;
+  --color-pill: #ebe6dc;
+  --color-muted: #6f6a60;
+  --color-rule: rgba(29, 27, 23, 0.2);
   --color-love: #c8281e;
   --color-good: #1f7a45;
 
@@ -36,15 +43,15 @@
 :root {
   /* Gap between the page edge and the floating boxes, the header box's height, and the
      width of the side column on split pages (product, history, contact…). */
-  --edge: 24px;
-  --header-h: 54px;
+  --edge: 28px;
+  --header-h: 64px;
   --side-w: clamp(380px, 34vw, 560px);
   --header-w: min(456px, calc(100vw - 2 * var(--edge)));
 }
 @media (max-width: 767px) {
   :root {
-    --edge: 12px;
-    --header-h: 50px;
+    --edge: 16px;
+    --header-h: 56px;
   }
 }
 
@@ -53,20 +60,20 @@ html {
 }
 
 body {
-  background: #ffffff;
-  color: #000000;
+  background: var(--color-white);
+  color: var(--color-black);
   font-family: var(--font-sans);
   font-size: 14px;
-  line-height: 1.38;
-  font-weight: 450;
+  line-height: 1.45;
+  font-weight: 420;
 }
 
 @layer base {
   .font-display {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
   }
   .font-mono {
     font-variant-numeric: tabular-nums;
@@ -115,55 +122,40 @@ body {
     }
   }
 
-  /* Buttons: black, white or outlined boxes with small bold capitals. */
+  /* Buttons: an ink bar with plain words, or a thin outline; the saffron thread on hover. */
   .btn {
     display: inline-flex;
     height: 48px;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 0 24px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    transition: background-color 120ms, color 120ms, border-color 120ms;
+    padding: 0 26px;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    transition: background-color 160ms, color 160ms, border-color 160ms;
   }
-  .btn-solid {
-    background: #000;
-    color: #fff;
-    border: 1px solid #000;
-  }
-  .btn-solid:hover {
-    background: #fff;
-    color: #000;
-  }
+  .btn-solid,
   .btn-amber {
-    background: #000;
-    color: #fff;
-    border: 1px solid #000;
+    background: var(--color-black);
+    color: var(--color-white);
+    border: 1px solid var(--color-black);
   }
+  .btn-solid:hover,
   .btn-amber:hover {
-    background: #fff;
-    color: #000;
+    background: var(--color-thread);
+    border-color: var(--color-thread);
   }
-  .btn-outline {
-    border: 1px solid #000;
-    color: #000;
-    background: #fff;
-  }
-  .btn-outline:hover {
-    background: #000;
-    color: #fff;
-  }
+  .btn-outline,
   .btn-light {
-    background: #fff;
-    color: #000;
-    border: 1px solid #000;
+    border: 1px solid var(--color-black);
+    color: var(--color-black);
+    background: transparent;
   }
+  .btn-outline:hover,
   .btn-light:hover {
-    background: #000;
-    color: #fff;
+    border-color: var(--color-thread);
+    color: var(--color-thread);
   }
   .btn-ghost-light {
     border: 1px solid rgba(255, 255, 255, 0.5);
@@ -174,11 +166,11 @@ body {
     color: #000;
   }
 
-  /* Small bold capitals: labels, meta lines, table heads. */
+  /* Small spaced capitals: labels, meta lines, table heads. */
   .caps {
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-size: 11px;
+    font-weight: 550;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
   }
 }
@@ -187,75 +179,96 @@ body {
    max-lg:hidden) can still change one of them. */
 @layer components {
   :focus-visible {
-    outline: 2px solid #000;
+    outline: 2px solid var(--color-thread);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: #000;
-    color: #fff;
+    background: var(--color-thread);
+    color: var(--color-white);
   }
 
-  /* ---------------------------------------------------------------- header box */
+  /* ---------------------------------------------------------------- the top bar */
 
   .lp-header {
     position: fixed;
     z-index: 60;
-    top: var(--edge);
-    left: 50%;
-    width: var(--header-w);
-    transform: translateX(-50%);
-    background: #fff;
-    border: 1px solid #000;
-    transition: width 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    top: 0;
+    left: 0;
+    right: 0;
+    background: color-mix(in srgb, var(--color-white) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-line);
   }
   .lp-header-row {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    height: calc(var(--header-h) - 2px);
-    padding: 0 14px;
+    gap: 24px;
+    height: calc(var(--header-h) - 1px);
+    padding: 0 var(--edge);
   }
   .lp-icon-btn {
     display: inline-flex;
-    height: 34px;
-    min-width: 34px;
+    height: 36px;
+    min-width: 36px;
     align-items: center;
     justify-content: center;
   }
   .lp-logo {
     display: flex;
     align-items: center;
-    justify-content: center;
     height: 100%;
-    font-weight: 700;
-    font-size: 20px;
-    letter-spacing: -0.045em;
+    font-size: 25px;
     line-height: 1;
     white-space: nowrap;
   }
   .lp-logo img {
-    max-height: 26px;
+    max-height: 28px;
     width: auto;
   }
-  .lp-page-title {
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+  .lp-nav {
+    display: none;
+    justify-content: center;
+    gap: 26px;
+    font-size: 14px;
   }
-
-  /* Split pages (product, history, contact, articles): the box sits at the top of the side column. */
+  .lp-nav a,
+  .lp-bar-text {
+    position: relative;
+    padding: 6px 0;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .lp-nav a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1px;
+    height: 1.5px;
+    background: var(--color-thread);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .lp-nav a:hover::after,
+  .lp-nav a[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+  .lp-bag-count {
+    margin-left: 5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-thread);
+  }
   @media (min-width: 1024px) {
-    .lp-header[data-split] {
-      left: auto;
-      right: var(--edge);
-      transform: none;
-      width: calc(var(--side-w) - 2 * var(--edge));
+    .lp-nav {
+      display: flex;
     }
   }
 
-  /* The menu and search open inside the box, below its top row. */
+  /* The menu (phones) and search open below the bar, across the page. */
   .lp-drop {
     display: grid;
     grid-template-rows: 0fr;
@@ -268,29 +281,23 @@ body {
     overflow: hidden;
     min-height: 0;
   }
+  .lp-drop > div > * {
+    max-width: 760px;
+    margin: 0 auto;
+  }
   .lp-menu-links {
-    padding: 26px 16px 30px;
-    text-align: center;
+    padding: 22px var(--edge) 26px;
   }
   .lp-menu-links a {
     display: block;
-    font-size: 30px;
-    font-weight: 700;
-    line-height: 1.02;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
+    font-family: var(--font-serif);
+    font-size: 36px;
+    line-height: 1.15;
   }
   .lp-menu-links a:hover,
   .lp-menu-links a[aria-current="page"] {
-    -webkit-text-stroke: 0;
-    color: transparent;
-    -webkit-text-stroke-width: 1px;
-    -webkit-text-stroke-color: #000;
-  }
-  @media (max-width: 767px) {
-    .lp-menu-links a {
-      font-size: 28px;
-    }
+    font-style: italic;
+    color: var(--color-thread);
   }
 
   /* Dims and blurs the page while the menu, search or bag is open. */
@@ -298,9 +305,9 @@ body {
     position: fixed;
     inset: 0;
     z-index: 50;
-    background: rgba(20, 20, 20, 0.28);
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
+    background: rgba(29, 27, 23, 0.18);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     opacity: 0;
     pointer-events: none;
     transition: opacity 260ms;
@@ -308,64 +315,6 @@ body {
   .lp-blur[data-open] {
     opacity: 1;
     pointer-events: auto;
-  }
-
-  /* ---------------------------------------------------------------- the cursor label */
-
-  .lp-cursor {
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 90;
-    pointer-events: none;
-    will-change: transform;
-  }
-  .lp-cursor-box {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
-    padding: 5px 8px 6px;
-    background: #fff;
-    border: 1px solid #000;
-    white-space: nowrap;
-    opacity: 0;
-    transform: translate(14px, 14px) scale(0.96);
-    transform-origin: top left;
-    transition: opacity 120ms, transform 160ms;
-  }
-  .lp-cursor[data-on] .lp-cursor-box {
-    opacity: 1;
-    transform: translate(14px, 14px) scale(1);
-  }
-  .lp-cursor-title {
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: -0.02em;
-    text-transform: uppercase;
-  }
-  .lp-cursor-sub {
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-  }
-  /* Big label (exhibitions, designers): words only, on a white highlight. */
-  .lp-cursor[data-big] .lp-cursor-box {
-    border: 0;
-    padding: 0;
-    background: none;
-  }
-  .lp-cursor[data-big] .lp-cursor-title {
-    font-size: clamp(26px, 3.2vw, 46px);
-    background: #fff;
-    padding: 0 6px;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-    white-space: normal;
-    max-width: 60vw;
-    line-height: 1.05;
   }
 
   /* ---------------------------------------------------------------- loading screen */
@@ -377,7 +326,7 @@ body {
     display: none;
     align-items: center;
     justify-content: center;
-    background: #fff;
+    background: var(--color-white);
     transition: opacity 600ms ease;
   }
   html[data-preload] .lp-preloader {
@@ -388,10 +337,14 @@ body {
     pointer-events: none;
   }
   .lp-wordmark {
-    font-weight: 700;
-    letter-spacing: -0.05em;
-    line-height: 0.9;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.005em;
+    line-height: 1;
     white-space: nowrap;
+  }
+  .lp-wordmark-loom {
+    background: linear-gradient(var(--color-thread), var(--color-thread)) left 92% / 100% 0.06em no-repeat;
   }
   /* Shown while the next page loads after a click. */
   .lp-veil {
@@ -401,7 +354,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(255, 255, 255, 0.82);
+    background: color-mix(in srgb, var(--color-white) 70%, transparent);
     opacity: 0;
     pointer-events: none;
     transition: opacity 220ms;
@@ -410,75 +363,77 @@ body {
     opacity: 1;
   }
 
-  /* ---------------------------------------------------------------- Space (homepage) */
+  /* ---------------------------------------------------------------- homepage */
 
-  .lp-space {
-    position: fixed;
-    inset: 0;
-    overflow: hidden;
-    perspective: 1000px;
-    perspective-origin: 50% 50%;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
+  .lp-hero {
+    display: grid;
+    gap: 24px;
+    padding: calc(var(--header-h) + 36px) var(--edge) 0;
   }
-  .lp-space-item {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    will-change: transform, opacity;
-    backface-visibility: hidden;
+  .lp-hero-text {
+    align-self: end;
+    padding-bottom: 8px;
   }
-  .lp-space-item img {
+  .lp-hero h1 em,
+  .lp-wordmark-loom {
+    font-style: italic;
+  }
+  .lp-hero-piece {
+    position: relative;
     display: block;
-    width: 100%;
-    height: auto;
-    -webkit-user-drag: none;
-    pointer-events: none;
+    aspect-ratio: 1 / 1;
+    background: var(--color-chalk);
   }
-  .lp-space-hit {
+  .lp-hero-piece img {
     position: absolute;
-    inset: 18%;
-    cursor: pointer;
+    inset: 7%;
+    width: 86%;
+    height: 86%;
+    object-fit: contain;
+    transition: transform 900ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .lp-space-logo {
+  .lp-hero-piece:hover img {
+    transform: scale(1.03);
+  }
+  .lp-hero-caption {
     position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    text-align: center;
-    pointer-events: none;
-    will-change: opacity, transform;
-  }
-
-  /* The Space / Grid switch at the bottom of the homepage. */
-  .lp-switch {
-    position: fixed;
-    z-index: 40;
-    left: 50%;
-    bottom: var(--edge);
-    transform: translateX(-50%);
+    left: 18px;
+    right: 18px;
+    bottom: 14px;
     display: flex;
-    background: #fff;
-    border: 1px solid #000;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
   }
-  .lp-switch button {
+  @media (min-width: 1024px) {
+    .lp-hero {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 56px;
+      min-height: calc(100svh - 24px);
+      align-items: end;
+      padding-bottom: 0;
+    }
+    .lp-hero-piece {
+      aspect-ratio: auto;
+      height: calc(100svh - var(--header-h) - 60px);
+    }
+  }
+  /* A link drawn as words on a saffron thread. */
+  .lp-thread-link {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 16px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    gap: 10px;
+    padding-bottom: 6px;
+    font-size: 15px;
+    background: linear-gradient(var(--color-thread), var(--color-thread)) left bottom / 100% 1.5px no-repeat;
+    transition: background-size 300ms, color 200ms;
   }
-  .lp-switch button + button {
-    border-left: 1px solid #000;
+  .lp-thread-link::after {
+    content: "→";
   }
-  .lp-switch button[aria-pressed="true"] {
-    background: #000;
-    color: #fff;
+  .lp-thread-link:hover {
+    color: var(--color-thread);
   }
 
   /* ---------------------------------------------------------------- the Grid */
@@ -486,7 +441,7 @@ body {
   .lp-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid #000;
+    padding: 6px calc(var(--edge) - 10px) 0;
   }
   @media (min-width: 768px) {
     .lp-grid {
@@ -498,45 +453,71 @@ body {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
+  .lp-grid[data-flush] {
+    padding-top: 18px;
+  }
   .lp-grid[data-compact] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-left: 1px solid #000;
+    padding: 0;
+    margin: 0 -10px;
   }
   .lp-cell {
+    display: block;
+    padding: 10px 10px 26px;
+  }
+  .lp-cell-frame {
     position: relative;
-    aspect-ratio: 1 / 1;
-    border-right: 1px solid #000;
-    border-bottom: 1px solid #000;
+    display: block;
+    aspect-ratio: 4 / 5;
     overflow: hidden;
-    background: #fff;
+    background: var(--color-chalk);
   }
   .lp-cell img.lp-cell-img {
     position: absolute;
-    left: 9%;
-    top: 7%;
-    width: 82%;
-    height: 82%;
+    left: 8%;
+    top: 8%;
+    width: 84%;
+    height: 84%;
     object-fit: contain;
-    transition: opacity 260ms, transform 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: opacity 260ms, transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   @media (hover: hover) {
     .lp-cell:hover img.lp-cell-img[data-on] {
-      transform: scale(1.04);
+      transform: scale(1.035);
     }
   }
   .lp-cell-caption {
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: 10px;
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     justify-content: space-between;
-    gap: 8px;
+    gap: 12px;
+    padding-top: 10px;
+    font-size: 13px;
+  }
+  .lp-badge {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    padding: 3px 7px;
+    background: var(--color-white);
+    color: var(--color-thread);
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-weight: 550;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+  }
+  .lp-cell-count {
+    position: absolute;
+    right: 10px;
+    bottom: 9px;
+    font-size: 11px;
+    color: var(--color-muted);
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+  .lp-cell:hover .lp-cell-count,
+  .lp-cell:focus-visible .lp-cell-count {
+    opacity: 1;
   }
 
   /* Edge-to-edge picture tiles (designers, exhibitions, news). */
@@ -580,17 +561,11 @@ body {
     left: 0;
     bottom: 0;
     max-width: 100%;
-    padding: 4px 8px;
-    background: #fff;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .lp-tile-label {
-      opacity: 0;
-    }
+    padding: 6px 10px 5px;
+    background: var(--color-white);
+    font-family: var(--font-serif);
+    font-size: 19px;
+    line-height: 1.1;
   }
 
   /* ---------------------------------------------------------------- split pages */
@@ -602,34 +577,29 @@ body {
     position: relative;
     height: 62svh;
     min-height: 340px;
-    background: #fff;
+    margin-top: var(--header-h);
+    background: var(--color-chalk);
   }
   .lp-split-side {
     position: relative;
-    padding: 22px var(--edge) 96px;
-    border-top: 1px solid #000;
+    padding: 26px var(--edge) 96px;
   }
   @media (min-width: 1024px) {
     .lp-split {
       display: grid;
       grid-template-columns: minmax(0, 1fr) var(--side-w);
       min-height: 100svh;
+      padding-top: var(--header-h);
     }
     .lp-split-media {
       position: sticky;
-      top: 0;
-      height: 100svh;
+      top: var(--header-h);
+      height: calc(100svh - var(--header-h));
+      margin-top: 0;
     }
     .lp-split-side {
-      border-top: 0;
-      border-left: 1px solid #000;
-      padding: calc(var(--edge) * 2 + var(--header-h)) var(--edge) 120px;
-      min-height: 100svh;
-    }
-  }
-  @media (max-width: 1023px) {
-    .lp-split-media {
-      margin-top: calc(var(--edge) * 2 + var(--header-h));
+      padding: 44px calc(var(--edge) + 8px) 120px;
+      min-height: calc(100svh - var(--header-h));
     }
   }
 
@@ -640,24 +610,26 @@ body {
     height: 44px;
     align-items: center;
     justify-content: center;
-    background: #fff;
-    border: 1px solid #000;
+    background: var(--color-white);
+    border: 1px solid var(--color-line);
+    transition: border-color 160ms, color 160ms;
+  }
+  .lp-square:hover:not(:disabled) {
+    border-color: var(--color-black);
   }
   .lp-square:disabled {
-    color: #bdbdbd;
+    color: rgba(29, 27, 23, 0.3);
     cursor: default;
   }
   .lp-caption {
     display: inline-block;
     max-width: 340px;
-    padding: 6px 9px;
-    background: #fff;
-    border: 1px solid #000;
-    font-size: 11px;
-    font-weight: 700;
+    padding: 6px 10px;
+    background: var(--color-white);
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 15px;
     line-height: 1.25;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
   }
 
   /* Rows with a small arrow that open a panel (History, Dimensions, Care…). */
@@ -667,19 +639,20 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 13px 0;
-    border-bottom: 1px solid #000;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 14px;
     text-align: left;
+    transition: color 160ms;
+  }
+  .lp-row:hover {
+    color: var(--color-thread);
   }
   .lp-row:first-child {
-    border-top: 1px solid #000;
+    border-top: 1px solid var(--color-line);
   }
   .lp-rule {
-    border-top: 1px solid #000;
+    border-top: 1px solid var(--color-line);
   }
 
   /* A panel that covers the page: pictures on the left, words on the right. */
@@ -687,7 +660,7 @@ body {
     position: fixed;
     inset: 0;
     z-index: 70;
-    background: #fff;
+    background: var(--color-white);
     opacity: 0;
     pointer-events: none;
     transition: opacity 240ms;
@@ -708,7 +681,6 @@ body {
     }
     .lp-panel-text {
       overflow-y: auto;
-      border-left: 1px solid #000;
     }
   }
 
@@ -729,11 +701,11 @@ body {
   .help-body h3,
   .rich-html h2,
   .rich-html h3 {
-    margin-top: 1.6em;
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
+    margin-top: 1.4em;
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.15;
   }
   .lp-prose a,
   .help-body a,
@@ -784,7 +756,7 @@ body {
   .help-body td,
   .rich-html th,
   .rich-html td {
-    border: 1px solid #000;
+    border: 1px solid var(--color-line);
     padding: 8px 10px;
     text-align: left;
     vertical-align: top;
@@ -827,7 +799,7 @@ body {
     margin-top: 0.35em;
   }
   .news-body blockquote {
-    border-left: 2px solid #000;
+    border-left: 2px solid var(--color-thread);
     padding-left: 1em;
     font-size: 1.1em;
   }
@@ -837,7 +809,7 @@ body {
   }
   .news-body hr {
     border: 0;
-    border-top: 1px solid #000;
+    border-top: 1px solid var(--color-line);
   }
   .news-body table {
     width: 100%;
@@ -845,7 +817,7 @@ body {
   }
   .news-body th,
   .news-body td {
-    border: 1px solid #000;
+    border: 1px solid var(--color-line);
     padding: 8px 10px;
     text-align: left;
   }
@@ -865,12 +837,12 @@ body {
     width: 100%;
     height: 44px;
     padding: 0 12px;
-    background: #fff;
-    border: 1px solid #000;
+    background: var(--color-white);
+    border: 1px solid var(--color-line);
     font-size: 14px;
   }
   .lp-input:focus {
-    outline: 2px solid #000;
+    outline: 2px solid var(--color-thread);
     outline-offset: -2px;
   }
   textarea.lp-input {

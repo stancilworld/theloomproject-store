@@ -1,13 +1,13 @@
 import { BRAND } from "@/lib/site"
 
-// The store's name set as a wordmark: "the" and "project" light, "loom" heavy. Used when no
-// logo has been uploaded (admin → Website → Pictures & icons → Logo).
+// The store's name set as a wordmark in the serif, "Loom" in italic with a saffron thread
+// under it. Used when no logo has been uploaded (admin → Website → Pictures & icons → Logo).
 export function Wordmark({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return (
     <span className={`lp-wordmark ${className}`} style={style} aria-label={BRAND}>
-      <span aria-hidden="true" style={{ fontWeight: 400 }}>the</span>
-      <span aria-hidden="true" style={{ fontWeight: 800 }}>loom</span>
-      <span aria-hidden="true" style={{ fontWeight: 400 }}>project</span>
+      <span aria-hidden="true">The </span>
+      <em aria-hidden="true" className="lp-wordmark-loom">Loom</em>
+      <span aria-hidden="true"> Project</span>
     </span>
   )
 }
