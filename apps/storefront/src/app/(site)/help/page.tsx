@@ -30,10 +30,10 @@ async function HelpHome() {
   const popular = faqs ? sectionsOf(bodyHtml(faqs.body)).sections.slice(0, 6) : []
 
   return (
-    <div className="mx-auto max-w-[1360px] px-[var(--edge)] pb-28 pt-[calc(var(--header-h)+var(--edge)*2+28px)] lg:pt-[calc(var(--header-h)+var(--edge)*2+48px)]">
-      <section className="flex flex-col items-start gap-6 border-b border-line pb-8">
+    <div className="mx-auto max-w-[1360px] px-[var(--edge)] pb-28 pt-[calc(var(--bar-h)+28px)] lg:pt-[calc(var(--bar-h)+48px)]">
+      <section className="flex flex-col items-start gap-6 border-b border-black pb-8">
         <div>
-          <h1 className="font-serif text-[51px] font-normal leading-[1] tracking-[-0.01em] lg:text-[79px]">How can we help?</h1>
+          <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[60px]">How can we help?</h1>
           <p className="mt-3 max-w-[560px] text-[15px] leading-[1.45] text-black/70">Answers about your order, delivery in India and abroad, caring for your pieces, and your account.</p>
         </div>
         <HelpSearch entries={entries} />
@@ -43,15 +43,15 @@ async function HelpHome() {
         <div className="mt-10 grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
           {groups.map((g) => (
             <section key={g.title} aria-labelledby={`g-${g.title}`}>
-              <h2 id={`g-${g.title}`} className="border-b border-line pb-2 font-serif text-[23px] font-normal tracking-[-0.01em]">
+              <h2 id={`g-${g.title}`} className="border-b border-black pb-2 text-[20px] font-semibold tracking-[-0.01em]">
                 {g.title}
               </h2>
               <ul>
                 {g.links.map((l) => (
-                  <li key={l.handle} className="border-b border-line">
+                  <li key={l.handle} className="border-b border-black">
                     <Link href={l.href} className="group flex items-start justify-between gap-4 py-4">
                       <span className="min-w-0">
-                        <span className="block font-serif text-[18px] font-normal leading-snug group-hover:underline group-hover:underline-offset-4">{l.title}</span>
+                        <span className="block text-[15px] font-bold uppercase leading-snug group-hover:underline group-hover:underline-offset-4">{l.title}</span>
                         {l.about && <span className="mt-1 line-clamp-2 block text-[13px] leading-snug text-black/60">{l.about}</span>}
                       </span>
                       <svg viewBox="0 0 16 16" className="mt-1 h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -67,12 +67,12 @@ async function HelpHome() {
 
         {popular.length > 0 && (
           <section aria-labelledby="popular" className="mt-16 lg:mt-20">
-            <h2 id="popular" className="border-b border-line pb-2 font-serif text-[25px] font-normal tracking-[-0.01em]">
+            <h2 id="popular" className="border-b border-black pb-2 text-[22px] font-semibold tracking-[-0.01em]">
               Common questions
             </h2>
             <ul className="grid gap-x-10 md:grid-cols-2">
               {popular.map((s) => (
-                <li key={s.id} className="border-b border-line">
+                <li key={s.id} className="border-b border-black">
                   <Link href={`/help/faqs#${s.id}`} className="block py-3.5 text-[15px] font-semibold leading-snug underline-offset-4 hover:underline">
                     {s.title}
                   </Link>

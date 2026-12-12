@@ -388,6 +388,8 @@ export const SiteNavigationBody = z.object({
     col1_links: z.array(footerLink).max(12),
     col2_title: z.string().trim().max(40),
     col2_links: z.array(footerLink).max(12),
+    col3_title: z.string().trim().max(40).optional().default(""),
+    col3_links: z.array(footerLink).max(6).optional().default([]),
     socials: z.object({ facebook: social, instagram: social, linkedin: social, youtube: social, whatsapp: social }),
   }),
   announcement: z.object({

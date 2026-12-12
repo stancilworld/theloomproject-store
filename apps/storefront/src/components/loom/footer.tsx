@@ -17,13 +17,16 @@ const SOCIAL = [
 export function Footer({ nav }: { nav: SiteNavigation }) {
   const f = nav.footer
   const socials = SOCIAL.filter((s) => f.socials[s.key])
+  // A column title may be empty (the Careers column): its links still line up with the others.
   const col = (title: string, links: { label: string; href: string }[]) => (
     <div>
-      <p className="caps text-black/45">{title}</p>
+      <p className="caps text-black/45" aria-hidden={title ? undefined : "true"}>
+        {title || "\u00a0"}
+      </p>
       <ul className="mt-3 space-y-1.5">
         {links.map((l) => (
           <li key={l.href + l.label}>
-            <Link href={l.href} className="text-[14px] hover:text-thread">
+            <Link href={l.href} className="text-[13px] font-medium uppercase tracking-[0.03em] hover:underline hover:underline-offset-4">
               {l.label}
             </Link>
           </li>
@@ -32,14 +35,15 @@ export function Footer({ nav }: { nav: SiteNavigation }) {
     </div>
   )
   return (
-    <footer className="mt-10 border-t border-line">
-      <div className="grid grid-cols-2 gap-x-6 gap-y-10 px-[var(--edge)] py-12 md:grid-cols-4">
+    <footer className="border-b border-black">
+      <div className="grid grid-cols-2 gap-x-6 gap-y-10 px-[var(--edge)] py-12 md:grid-cols-5">
         <div className="col-span-2 md:col-span-1">
           <Wordmark className="text-[26px]" />
-          <p className="mt-3 max-w-[260px] text-[13px] text-black/60">{f.tagline}</p>
+          <p className="mt-3 max-w-[260px] text-[14px] text-black/60">{f.tagline}</p>
         </div>
         {col(f.col1_title, f.col1_links)}
         {col(f.col2_title, f.col2_links)}
+        {f.col3_links?.length ? col(f.col3_title ?? "", f.col3_links) : <div className="max-md:hidden" />}
         <div>
           <p className="caps text-black/45">Follow</p>
           {socials.length ? (
@@ -53,11 +57,13 @@ export function Footer({ nav }: { nav: SiteNavigation }) {
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-[13px] text-black/60">Add your social accounts in the admin under Website → Menu &amp; footer.</p>
+            <p className="mt-3 text-[12px] text-black/60">Add your social accounts in the admin under Website → Menu &amp; footer.</p>
           )}
         </div>
       </div>
-      <p className="border-t border-line px-[var(--edge)] py-4 text-[12px] text-black/55">© <Year /> The Loom Project</p>
+      <p className="border-t border-black px-[var(--edge)] py-3 text-[12px] font-medium uppercase tracking-[0.04em]">
+        © <Year /> The Loom Project
+      </p>
     </footer>
   )
 }

@@ -10,13 +10,14 @@ apps/
 
 ## The website
 
-A quiet, minimal look of its own: unbleached-cotton paper, ink text, thin soft rules, Instrument Serif for names and headings with Hanken Grotesk for the rest (both open-licence, served from the site), and one saffron thread marking what is chosen or current. The woven mark is the site icon.
+The layout and the way it moves follow gufram.it (a design-led furniture house), redrawn for The Loom Project: its own name, woven logo, words, pictures and colours. Nothing of Gufram's (logo, typeface, photos, texts) is used.
 
 | Page | What it does |
 | --- | --- |
-| Top bar | The name, the main pages, **India ₹ / World $**, sign-in, search with live results and the bag. On phones the pages open from a menu |
-| Homepage | One piece large with the opening words (both set in the admin: Website → Homepage), then the whole collection |
-| Shop | Category bar with counts, colour swatches, search results (`/shop?q=`), the grid: each piece on a cotton ground with its name in serif; pointing at one turns it through its colours |
+| Header box | Floating box at the top: menu, page title (the logo on hover), search with live results, bag. The menu holds the pages, **Ship to India ₹ / World $**, newsletter sign-up and account links. On split pages it moves into the side column |
+| Homepage | **Space**: the collection floating in depth, moved by scrolling, with the wordmark in the middle. **Grid**: every piece in square cells that cycle through colours on hover. The choice is remembered |
+| Cursor label | On computers, a label follows the pointer with the piece's name and designer (big words on designers and exhibitions) |
+| Shop | Category bar with counts, colour swatches, search results (`/shop?q=`), edge-to-edge grid |
 | Product | Pictures on the left (they change with the colour), side column with name, price, designer, year, colour and frame choices, description, rows that open full-page panels (dimensions, care, delivery, designer, exhibitions, questions, reviews) and a sticky **Add to bag** |
 | Bag | Slide-in bag panel and a bag page (tick what to buy now, save the rest for later) |
 | Checkout | India: pincode check, Cash on Delivery, Razorpay or PayU, prices with GST. Abroad: country list, prices in US dollars, shipping charge, Razorpay |
@@ -113,7 +114,7 @@ It runs first on staging addresses (https://staging.theloomproject.in, admin at 
 | `apps/backend/src/admin/*` | Admin pages (Studio, Website, Content…) and widgets |
 | `apps/backend/src/data/sample-catalog.ts` | The sample products, designers, exhibitions, chapters and news |
 | `apps/backend/src/migration-scripts/` | First-run store setup (`initial-data-seed.ts`) and one-time data changes |
-| `apps/storefront/src/components/loom/*` | The website's own pieces: top bar, search and bag (`shell.tsx`), homepage, grid, galleries, panels |
-| `apps/storefront/src/app/globals.css` | The design system (cotton, ink, soft rules, saffron thread, serif and grotesk) |
+| `apps/storefront/src/components/loom/*` | The website's own pieces: full-width top bar (`shell.tsx`), Space, Grid, cursor label, galleries, panels; `lib/piece-flight.ts` moves a piece from the Grid into its page |
+| `apps/storefront/src/app/globals.css` | The design system (Poppins; ink black #1A1A1A, unbleached cotton #F1EEE6, paper white; square corners. The wordmark is Jost, drawn like the logo in `public/brand`) |
 | `apps/storefront/src/lib/data.ts` | All storefront data fetching (cached about a minute) |
 | `apps/storefront/src/lib/region.ts`, `cart.ts`, `checkout.ts` | Ship-to region, bag and checkout server actions |

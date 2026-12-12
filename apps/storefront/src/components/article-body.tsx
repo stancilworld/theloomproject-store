@@ -18,13 +18,13 @@ async function ArticleProduct({ handle, title, currency }: { handle: string; tit
   const image = p.images?.[0]?.url ?? p.thumbnail
   return (
     <aside className="my-8">
-      <Link href={`/products/${p.handle}`} className="group flex items-center gap-4 border border-line p-2 pr-4 hover:bg-chalk">
-        <span className="relative block h-[96px] w-[96px] shrink-0 border border-line bg-white">
+      <Link href={`/products/${p.handle}`} className="group flex items-center gap-4 border border-black p-2 pr-4 hover:bg-chalk">
+        <span className="relative block h-[96px] w-[96px] shrink-0 border border-black bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {image && <img src={image} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-contain" />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-serif text-[21px] font-normal leading-tight tracking-[-0.01em] group-hover:underline">{p.title || title}</span>
+          <span className="block text-[18px] font-bold uppercase leading-tight tracking-[-0.01em] group-hover:underline">{p.title || title}</span>
           <span className="caps mt-1 block text-black/60">
             {p.price != null ? (p.maxPrice && p.maxPrice > p.price ? `From ${formatPrice(p.price, p.currency)}` : formatPrice(p.price, p.currency)) : ""}
             {!p.inStock && " · Sold out"}

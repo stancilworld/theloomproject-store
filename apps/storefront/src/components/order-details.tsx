@@ -27,14 +27,14 @@ export function OrderDetails({ order }: { order: AccountOrder }) {
     <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
       <div>
         {order.step === "canceled" ? (
-          <p className="border border-line p-4 text-[14px]">This order was cancelled.</p>
+          <p className="border border-black p-4 text-[14px]">This order was cancelled.</p>
         ) : (
-          <ol className="grid grid-cols-4 border border-line" aria-label="Order progress">
+          <ol className="grid grid-cols-4 border border-black" aria-label="Order progress">
             {STEPS.map((s, i) => (
               <li
                 key={s.key}
                 aria-current={i === at ? "step" : undefined}
-                className={`caps flex min-h-[54px] items-center justify-center px-2 text-center leading-tight ${i > 0 ? "border-l border-line" : ""} ${i <= at ? "bg-black text-white" : "text-black/45"}`}
+                className={`caps flex min-h-[54px] items-center justify-center px-2 text-center leading-tight ${i > 0 ? "border-l border-black" : ""} ${i <= at ? "bg-black text-white" : "text-black/45"}`}
               >
                 {s.label}
               </li>
@@ -55,20 +55,20 @@ export function OrderDetails({ order }: { order: AccountOrder }) {
             ))}
           </div>
         )}
-        <ul className="mt-8 border-t border-line">
+        <ul className="mt-8 border-t border-black">
           {order.items.map((i) => (
-            <li key={i.id} className="flex gap-4 border-b border-line py-4">
-              <span className="relative h-[92px] w-[92px] shrink-0 border border-line bg-white">
+            <li key={i.id} className="flex gap-4 border-b border-black py-4">
+              <span className="relative h-[92px] w-[92px] shrink-0 border border-black bg-white">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {i.thumbnail && <img src={i.thumbnail} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-contain" />}
               </span>
               <div className="min-w-0 flex-1">
                 {i.handle ? (
-                  <Link href={`/products/${i.handle}`} className="font-serif text-[23px] font-normal leading-[1] tracking-[-0.01em]">
+                  <Link href={`/products/${i.handle}`} className="text-[20px] font-semibold leading-[1.15] tracking-[-0.01em]">
                     {i.title}
                   </Link>
                 ) : (
-                  <p className="font-serif text-[23px] font-normal leading-[1] tracking-[-0.01em]">{i.title}</p>
+                  <p className="text-[20px] font-semibold leading-[1.15] tracking-[-0.01em]">{i.title}</p>
                 )}
                 {i.variant_title && i.variant_title !== "Default" && <p className="caps mt-1.5 text-black/60">{i.variant_title}</p>}
                 <p className="mt-1 text-[12px] text-black/60">× {i.quantity}</p>
@@ -78,8 +78,8 @@ export function OrderDetails({ order }: { order: AccountOrder }) {
           ))}
         </ul>
       </div>
-      <aside className="mt-10 h-fit border border-line lg:mt-0">
-        <div className="border-b border-line p-4">
+      <aside className="mt-10 h-fit border border-black lg:mt-0">
+        <div className="border-b border-black p-4">
           <h2 className="caps">{abroad ? "Shipping to" : "Delivering to"}</h2>
           <p className="mt-2 text-[13px] leading-[1.5]">
             {[a?.first_name, a?.last_name].filter(Boolean).join(" ")}
@@ -127,7 +127,7 @@ export function OrderDetails({ order }: { order: AccountOrder }) {
             </div>
           </dl>
         </div>
-        <div className="flex items-baseline justify-between border-t border-line p-4">
+        <div className="flex items-baseline justify-between border-t border-black p-4">
           <span className="caps">Total</span>
           <span className="text-[22px] font-bold">{formatPrice(order.total, currency)}</span>
         </div>
@@ -136,7 +136,7 @@ export function OrderDetails({ order }: { order: AccountOrder }) {
             Download {india ? "GST invoice" : "invoice"}
           </a>
         )}
-        <p className="border-t border-line p-4 text-[12px]">
+        <p className="border-t border-black p-4 text-[12px]">
           <Link href="/contact" className="underline underline-offset-4">
             Need help with this order? Write to us
           </Link>

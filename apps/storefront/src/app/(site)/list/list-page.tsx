@@ -21,7 +21,7 @@ export function ListPageView() {
     )
   }
   return (
-    <div className="lp-grid -mx-[var(--edge)]">
+    <div className="lp-grid border-l border-black">
       {cards.map((c) => (
         <ListCell key={c.productId + (c.variantId ?? "")} card={c} onToss={() => toss(c)} busy={busy === c.productId + c.variantId} />
       ))}

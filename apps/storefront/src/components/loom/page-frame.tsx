@@ -15,12 +15,12 @@ export function PageFrame({
 }) {
   const max = width === "narrow" ? "max-w-[620px]" : width === "text" ? "max-w-[880px]" : "max-w-[1360px]"
   return (
-    <section className={`mx-auto ${max} px-[var(--edge)] pb-28 pt-[calc(var(--header-h)+var(--edge)*2+28px)] lg:pt-[calc(var(--header-h)+var(--edge)*2+48px)]`}>
+    <section className={`mx-auto ${max} px-[var(--edge)] pb-28 pt-[calc(var(--bar-h)+28px)] lg:pt-[calc(var(--bar-h)+48px)]`}>
       {title && (
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-line pb-4 lg:mb-10">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-black pb-4 lg:mb-10">
           <div className="min-w-0">
             {eyebrow && <p className="caps mb-2">{eyebrow}</p>}
-            <h1 className="font-serif text-[39px] font-normal leading-[1] tracking-[-0.01em] lg:text-[59px]">{title}</h1>
+            <h1 className="text-[36px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[52px]">{title}</h1>
           </div>
           {aside}
         </div>

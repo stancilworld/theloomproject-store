@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { land } from "@/lib/piece-flight"
 import { ChevronLeft, ChevronRight } from "./icons"
 
 export type Slide = { url: string; caption?: string | null; alt?: string }
@@ -16,6 +17,7 @@ export function Gallery({
   priority = false,
   keyboard = false,
   className = "",
+  share,
 }: {
   slides: Slide[]
   fit?: "contain" | "cover"
@@ -23,16 +25,26 @@ export function Gallery({
   priority?: boolean
   keyboard?: boolean
   className?: string
+  // The piece opened from the Grid: its picture, still flying from the square, lands on the
+  // first picture here (lib/piece-flight).
+  share?: string
 }) {
   const track = useRef<HTMLDivElement>(null)
+  const first = useRef<HTMLImageElement>(null)
+  useLayoutEffect(() => {
+    if (share && first.current) land(share, first.current)
+  }, [share])
   const [index, setIndex] = useState(0)
 
-  const go = useCallback((i: number) => {
-    const el = track.current
-    if (!el) return
-    const n = Math.max(0, Math.min(slides.length - 1, i))
-    el.scrollTo({ left: n * el.clientWidth, behavior: "smooth" })
-  }, [slides.length])
+  const go = useCallback(
+    (i: number) => {
+      const el = track.current
+      if (!el) return
+      const n = Math.max(0, Math.min(slides.length - 1, i))
+      el.scrollTo({ left: n * el.clientWidth, behavior: "smooth" })
+    },
+    [slides.length],
+  )
 
   useEffect(() => {
     const el = track.current
@@ -62,6 +74,7 @@ export function Gallery({
           <div key={`${s.url}-${i}`} className="relative h-full w-full shrink-0 snap-start" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
             {/* eslint-disable-next-line @next/next/no-img-element -- full-size pictures, contained or covering */}
             <img
+              ref={i === 0 ? first : undefined}
               src={s.url}
               alt={s.alt ?? s.caption ?? ""}
               loading={i === 0 && priority ? "eager" : "lazy"}

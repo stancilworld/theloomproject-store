@@ -13,22 +13,29 @@ import { getMarketingConfig, getSiteConfig, getSiteIcons, getSiteNavigation } fr
 import { ListProvider } from "@/lib/list"
 import { BRAND, SITE_URL } from "@/lib/site"
 
-// Two typefaces (SIL Open Font License, src/fonts/*-OFL.txt), served from this site with the
-// page so text never flashes in another font: Instrument Serif for names and headings,
-// Hanken Grotesk for everything else.
-const serif = localFont({
+// Jost (SIL Open Font License, src/fonts/Jost-OFL.txt): a geometric sans in one variable file,
+// served from this site with the page so text never flashes in another font.
+const jost = localFont({
   src: [
-    { path: "../fonts/instrument-serif.woff2", weight: "400", style: "normal" },
-    { path: "../fonts/instrument-serif-italic.woff2", weight: "400", style: "italic" },
+    { path: "../fonts/jost-variable.woff2", weight: "100 900", style: "normal" },
+    { path: "../fonts/jost-variable-ext.woff2", weight: "100 900", style: "normal" },
   ],
   display: "swap",
-  variable: "--font-instrument",
-  fallback: ["Georgia", "Times New Roman", "serif"],
+  variable: "--font-jost",
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 })
-const sans = localFont({
-  src: [{ path: "../fonts/hanken-grotesk-variable.woff2", weight: "100 900", style: "normal" }],
+// Poppins for all text (SIL Open Font License, src/fonts/Poppins-OFL.txt). Jost above only
+// sets the theloomproject wordmark, drawn like the logo.
+const poppins = localFont({
+  src: [
+    { path: "../fonts/poppins-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/poppins-500.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/poppins-600.woff2", weight: "600", style: "normal" },
+    { path: "../fonts/poppins-700.woff2", weight: "700", style: "normal" },
+    { path: "../fonts/poppins-800.woff2", weight: "800", style: "normal" },
+  ],
   display: "swap",
-  variable: "--font-grotesk",
+  variable: "--font-poppins",
   fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 })
 
@@ -52,7 +59,7 @@ const BASE_METADATA: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#f4f1ea",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 }
@@ -104,7 +111,7 @@ async function OrganizationData() {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [marketing, icons] = await Promise.all([getMarketingConfig(), getSiteIcons()])
   return (
-    <html lang="en-IN" className={`antialiased ${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`antialiased ${jost.variable} ${poppins.variable}`} suppressHydrationWarning>
       <body className="min-h-screen">
         <SiteArtProvider icons={icons}>
           <ListProvider>{children}</ListProvider>

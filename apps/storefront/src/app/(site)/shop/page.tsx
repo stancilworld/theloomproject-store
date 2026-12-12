@@ -56,9 +56,9 @@ async function Shop({ searchParams }: { searchParams: Promise<Search> }) {
   return (
     <>
       {sp.q && <TrackSearch q={sp.q} results={found.length} />}
-      <div className="px-[var(--edge)] pb-4 pt-[calc(var(--header-h)+var(--edge)*2+20px)] lg:pt-[calc(var(--header-h)+var(--edge)*2+36px)]">
+      <div className="px-[var(--edge)] pb-4 pt-[calc(var(--bar-h)+20px)] lg:pt-[calc(var(--bar-h)+36px)]">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <h1 className="font-serif text-[46px] font-normal leading-[1] tracking-[-0.01em] lg:text-[79px]">{title}</h1>
+          <h1 className="text-[40px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[60px]">{title}</h1>
           <p className="caps pb-1">
             {found.length} {found.length === 1 ? "piece" : "pieces"}
             {sp.q && (
@@ -73,9 +73,9 @@ async function Shop({ searchParams }: { searchParams: Promise<Search> }) {
         </div>
       </div>
 
-      <nav aria-label="Filter the shop" className="border-y border-line bg-white">
+      <nav aria-label="Filter the shop" className="border-y border-black bg-white">
         <div className="flex items-stretch overflow-x-auto [scrollbar-width:none]">
-          <Link href={hrefWith(sp, { category: "" })} aria-current={!category ? "page" : undefined} className={`caps flex h-11 shrink-0 items-center gap-1.5 border-r border-line px-4 ${!category ? "text-thread" : "hover:text-thread"}`}>
+          <Link href={hrefWith(sp, { category: "" })} aria-current={!category ? "page" : undefined} className={`caps flex h-11 shrink-0 items-center gap-1.5 border-r border-black px-4 ${!category ? "bg-black text-white" : "hover:bg-chalk"}`}>
             All <sup className="text-[9px]">{priced.length}</sup>
           </Link>
           {counted.map((c) => {
@@ -85,13 +85,13 @@ async function Shop({ searchParams }: { searchParams: Promise<Search> }) {
                 key={c.id}
                 href={hrefWith(sp, { category: on ? "" : c.handle })}
                 aria-current={on ? "page" : undefined}
-                className={`caps flex h-11 shrink-0 items-center gap-1.5 border-r border-line px-4 ${on ? "text-thread" : "hover:text-thread"}`}
+                className={`caps flex h-11 shrink-0 items-center gap-1.5 border-r border-black px-4 ${on ? "bg-black text-white" : "hover:bg-chalk"}`}
               >
                 {c.name} <sup className="text-[9px]">{c.count}</sup>
               </Link>
             )
           })}
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 border-l border-line px-3" aria-label="Colour">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 border-l border-black px-3" aria-label="Colour">
             <span className="caps mr-1 max-md:hidden">Colour</span>
             {colours.map((c) => {
               const on = sp.colour === c
@@ -102,7 +102,7 @@ async function Shop({ searchParams }: { searchParams: Promise<Search> }) {
                   aria-label={on ? `${c} (remove)` : c}
                   title={c}
                   aria-current={on ? "true" : undefined}
-                  className={`relative block h-6 w-6 border ${on ? "border-line outline outline-2 outline-offset-1 outline-black" : "border-line/25 hover:border-line"}`}
+                  className={`relative block h-6 w-6 border ${on ? "border-black outline outline-2 outline-offset-1 outline-black" : "border-black/25 hover:border-black"}`}
                   style={{ background: swatchFrom(palette, c) }}
                 />
               )
@@ -114,7 +114,7 @@ async function Shop({ searchParams }: { searchParams: Promise<Search> }) {
       {found.length ? (
         <ProductGrid key={`${sp.category}|${sp.colour}|${sp.q}`} flush products={gridProducts(found, studio, sp.colour || null)} />
       ) : (
-        <div className="border-b border-line px-[var(--edge)] py-16">
+        <div className="border-b border-black px-[var(--edge)] py-16">
           <p className="text-[16px]">Nothing here{sp.q ? ` for “${sp.q}”` : ""}{sp.colour ? ` in ${sp.colour}` : ""}.</p>
           <Link href="/shop" className="btn btn-solid mt-5">
             See everything

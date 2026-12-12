@@ -22,6 +22,8 @@ type Nav = {
     col1_links: NavLink[]
     col2_title: string
     col2_links: NavLink[]
+    col3_title: string
+    col3_links: NavLink[]
     socials: { facebook: string; instagram: string; linkedin: string; youtube: string; whatsapp: string }
   }
   announcement: {
@@ -225,7 +227,7 @@ const NavigationPage = () => {
   const setMenu = (patch: Partial<Nav["menu"]>) => setNav({ ...nav, menu: { ...m, ...patch } })
   const setFooter = (patch: Partial<Nav["footer"]>) => setNav({ ...nav, footer: { ...f, ...patch } })
   const setAnn = (patch: Partial<Nav["announcement"]>) => setNav({ ...nav, announcement: { ...a, ...patch } })
-  const allLinks = [...m.about_links, ...m.extra_links, ...f.col1_links, ...f.col2_links]
+  const allLinks = [...m.about_links, ...m.extra_links, ...f.col1_links, ...f.col2_links, ...(f.col3_links ?? [])]
   const badLink = allLinks.some((l) => !l.label.trim() || !l.href.trim() || !validHref(l.href.trim())) || !validHref(a.href)
   const badSocial = Object.values(f.socials).some((s) => s && !/^https:\/\//i.test(s))
   const badDates = !!(a.starts_at && a.ends_at && new Date(a.ends_at) <= new Date(a.starts_at))
@@ -381,6 +383,12 @@ const NavigationPage = () => {
               <Input id="f-c2" value={f.col2_title} onChange={(e) => setFooter({ col2_title: e.target.value })} />
             </Field>
             <LinkList links={f.col2_links} max={12} sameLine onChange={(col2_links) => setFooter({ col2_links })} />
+          </div>
+          <div className="flex flex-col gap-y-3">
+            <Field label="Third column title" htmlFor="f-c3" hint="Next to the second column (Careers). May be left empty.">
+              <Input id="f-c3" value={f.col3_title ?? ""} onChange={(e) => setFooter({ col3_title: e.target.value })} />
+            </Field>
+            <LinkList links={f.col3_links ?? []} max={6} onChange={(col3_links) => setFooter({ col3_links })} />
           </div>
         </div>
         <Field label="Social links" hint="Leave a box empty to hide that icon. WhatsApp: use https://wa.me/91XXXXXXXXXX">

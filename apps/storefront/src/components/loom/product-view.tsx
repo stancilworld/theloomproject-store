@@ -54,7 +54,11 @@ const noSubscribe = () => () => {}
 // the name, maker, colours and materials, the description, rows that open the details, and
 // the Add to bag button that stays in view.
 export function ProductView(p: ProductViewProps) {
-  const today = useSyncExternalStore(noSubscribe, () => indiaToday(Date.now()), () => null)
+  const today = useSyncExternalStore(
+    noSubscribe,
+    () => indiaToday(Date.now()),
+    () => null,
+  )
   const first = p.variants.find((v) => v.inStock) ?? p.variants[0]
   const [colour, setColour] = useState<string | null>(first?.colour ?? null)
   const [material, setMaterial] = useState<string | null>(first?.material ?? null)
@@ -75,8 +79,8 @@ export function ProductView(p: ProductViewProps) {
   }, [p.variants])
 
   const selected = useMemo(
-    () => (p.variants.length === 1 ? p.variants[0] : p.variants.find((v) => v.colour === colour && v.material === material) ?? p.variants.find((v) => v.colour === colour)),
-    [p.variants, colour, material]
+    () => (p.variants.length === 1 ? p.variants[0] : (p.variants.find((v) => v.colour === colour && v.material === material) ?? p.variants.find((v) => v.colour === colour))),
+    [p.variants, colour, material],
   )
 
   useEffect(() => {
@@ -88,7 +92,18 @@ export function ProductView(p: ProductViewProps) {
     track("ViewContent", {
       value: v?.price ?? null,
       currency: p.currency.toUpperCase(),
-      items: [{ product_id: p.product.id, variant_id: v?.id ?? null, sku: v?.sku ?? null, name: p.product.title, variant: v?.title ?? null, category: p.product.category, price: v?.price ?? null, quantity: 1 }],
+      items: [
+        {
+          product_id: p.product.id,
+          variant_id: v?.id ?? null,
+          sku: v?.sku ?? null,
+          name: p.product.title,
+          variant: v?.title ?? null,
+          category: p.product.category,
+          price: v?.price ?? null,
+          quantity: 1,
+        },
+      ],
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per product
   }, [p.product.id])
@@ -119,7 +134,9 @@ export function ProductView(p: ProductViewProps) {
         track("AddToCart", {
           value: (selected.price ?? 0) * quantity,
           currency: p.currency.toUpperCase(),
-          items: [{ product_id: p.product.id, variant_id: selected.id, sku: selected.sku, name: p.product.title, variant: selected.title, category: p.product.category, price: selected.price, quantity }],
+          items: [
+            { product_id: p.product.id, variant_id: selected.id, sku: selected.sku, name: p.product.title, variant: selected.title, category: p.product.category, price: selected.price, quantity },
+          ],
         })
         openBag()
       } catch {
@@ -134,11 +151,11 @@ export function ProductView(p: ProductViewProps) {
     <div className="lp-split">
       <section className="lp-split-media" aria-label="Pictures">
         <BackButton fallback="/shop" />
-        <Gallery key={colour ?? "all"} slides={slides} label={`${p.product.title} pictures`} priority keyboard />
+        <Gallery key={colour ?? "all"} slides={slides} label={`${p.product.title} pictures`} priority keyboard share={p.product.handle} />
       </section>
 
-      <aside className="lp-split-side">
-        <h1 className="font-serif text-[39px] font-normal leading-[1] tracking-[-0.01em] lg:text-[44px]">{p.product.title}</h1>
+      <aside className="lp-split-side lp-rise-in">
+        <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[40px]">{p.product.title}</h1>
         <div className="mt-3 flex items-baseline justify-between gap-4">
           <p className="caps">{p.product.subtitle}</p>
           <p className="caps whitespace-nowrap">
@@ -171,7 +188,7 @@ export function ProductView(p: ProductViewProps) {
         ) : null}
 
         {p.colours.length > 0 && (
-          <fieldset className="mt-5 border-t border-line pt-4">
+          <fieldset className="mt-5 border-t border-black pt-4">
             <legend className="caps float-left mb-3 w-full">
               Colour: <span className="font-semibold normal-case tracking-normal">{colour}</span>
             </legend>
@@ -186,7 +203,7 @@ export function ProductView(p: ProductViewProps) {
                     aria-label={c.name}
                     aria-pressed={active}
                     onClick={() => setColour(c.name)}
-                    className={`relative h-[58px] w-[58px] border bg-white ${active ? "border-line" : "border-transparent hover:border-line/40"}`}
+                    className={`relative h-[58px] w-[58px] border bg-white ${active ? "border-black" : "border-transparent hover:border-black/40"}`}
                   >
                     {thumb ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -212,7 +229,7 @@ export function ProductView(p: ProductViewProps) {
                   type="button"
                   aria-pressed={m === material}
                   onClick={() => setMaterial(m)}
-                  className={`caps h-10 border border-line px-4 ${i > 0 ? "-ml-px" : ""} ${m === material ? "bg-black text-white" : "bg-white hover:bg-chalk"}`}
+                  className={`caps h-10 border border-black px-4 ${i > 0 ? "-ml-px" : ""} ${m === material ? "bg-black text-white" : "bg-white hover:bg-chalk"}`}
                 >
                   {m}
                 </button>
@@ -247,7 +264,7 @@ export function ProductView(p: ProductViewProps) {
         </ul>
 
         {/* The buy box stays in view at the bottom of the column. */}
-        <div className="sticky bottom-0 z-10 -mx-[var(--edge)] mt-8 border-t border-line bg-white px-[var(--edge)] pb-[var(--edge)] pt-4">
+        <div className="sticky bottom-0 z-10 -mx-[var(--edge)] mt-8 border-t border-black bg-white px-[var(--edge)] pb-[var(--edge)] pt-4">
           {soldOut ? (
             <>
               <p className="caps">This version is sold out.</p>
@@ -258,11 +275,7 @@ export function ProductView(p: ProductViewProps) {
               {limit > 1 && (
                 <label className="relative">
                   <span className="sr-only">Quantity</span>
-                  <select
-                    value={quantity}
-                    onChange={(e) => setQty(Number(e.target.value))}
-                    className="h-[52px] w-[72px] appearance-none border border-line bg-white pl-4 text-[15px] font-semibold"
-                  >
+                  <select value={quantity} onChange={(e) => setQty(Number(e.target.value))} className="h-[52px] w-[72px] appearance-none border border-black bg-white pl-4 text-[15px] font-semibold">
                     {Array.from({ length: limit }, (_, i) => i + 1).map((n) => (
                       <option key={n} value={n}>
                         {n}

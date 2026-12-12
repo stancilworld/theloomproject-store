@@ -27,7 +27,7 @@ export function InviteFriends({ invite }: { invite: Invite }) {
         )}
       </p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <span className="border border-line px-4 py-2 text-[20px] font-bold tracking-[0.08em]">{invite.code}</span>
+        <span className="border border-black px-4 py-2 text-[20px] font-bold tracking-[0.08em]">{invite.code}</span>
         <button type="button" onClick={() => copy("code", invite.code)} className="btn btn-outline h-10">
           {copied === "code" ? "Copied" : "Copy code"}
         </button>

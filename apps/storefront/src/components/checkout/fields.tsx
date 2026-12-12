@@ -6,7 +6,7 @@ import { PasswordInput } from "./password-input"
 // Form fields in The Loom Project style: square boxes with a black hairline and small bold
 // capital labels, like the header box.
 const box =
-  "h-[46px] w-full border border-line bg-white px-3 text-[14px] outline-none placeholder:text-black/35 focus:border-black disabled:bg-chalk disabled:text-black/50"
+  "h-[46px] w-full border border-black bg-white px-3 text-[14px] outline-none placeholder:text-black/35 focus:shadow-[inset_0_0_0_1px_#000] disabled:bg-chalk disabled:text-black/50"
 
 export function Field({
   label,

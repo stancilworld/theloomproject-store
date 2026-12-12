@@ -28,11 +28,11 @@ async function OrderPage({ params, searchParams }: PageProps<"/order/[id]">) {
           phone={order.shipping_address?.phone ?? null}
         />
       )}
-      <div className="mb-8 border-b border-line pb-4">
+      <div className="mb-8 border-b border-black pb-4">
         <p className="caps mb-2">
           Order #{order.display_id} · {orderDate(order.created_at)}
         </p>
-        <h1 className="font-serif text-[39px] font-normal leading-[1] tracking-[-0.01em] lg:text-[59px]">{fresh ? "Thank you" : "Your order"}</h1>
+        <h1 className="text-[36px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[52px]">{fresh ? "Thank you" : "Your order"}</h1>
         {fresh && (
           <p className="mt-3 max-w-[640px] text-[14px] text-black/70">
             We&apos;ve emailed the details to {order.email}. Your pieces are made by hand: we&apos;ll write again when they&apos;re on their way.

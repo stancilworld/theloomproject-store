@@ -35,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url("/exhibitions", 0.5),
     url("/news", 0.6),
     url("/contact", 0.5),
+    url("/careers", 0.3),
     url("/help", 0.3),
     ...products.filter((p) => p.price !== null).map((p) => url(`/products/${p.handle}`, 0.8)),
     ...designers.map((d) => url(`/designers/${d.handle}`, 0.5)),

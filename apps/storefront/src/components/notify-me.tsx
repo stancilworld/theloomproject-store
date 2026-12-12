@@ -39,7 +39,7 @@ export function NotifyMe({ variantId }: { variantId: string }) {
           required
           autoComplete="email"
           placeholder="Your email"
-          className="h-[46px] min-w-0 flex-1 rounded-md border border-line/30 bg-white px-3 text-[15px] outline-none focus:border-line"
+          className="h-[46px] min-w-0 flex-1 rounded-md border border-black/30 bg-white px-3 text-[15px] outline-none focus:border-black"
         />
         <button type="submit" disabled={state === "sending"} className="btn btn-solid h-[46px] disabled:opacity-60">
           {state === "sending" ? "Saving…" : "Notify me"}

@@ -17,7 +17,7 @@ function TopicNav({ groups, current }: { groups: HelpGroup[]; current: string })
                 <Link
                   href={l.href}
                   aria-current={l.handle === current ? "page" : undefined}
-                  className="-ml-3 block border-l-2 border-transparent py-[6px] pl-3 text-[13px] font-semibold uppercase leading-snug hover:underline aria-[current=page]:border-line"
+                  className="-ml-3 block border-l-2 border-transparent py-[6px] pl-3 text-[13px] font-semibold uppercase leading-snug hover:underline aria-[current=page]:border-black"
                 >
                   {l.title}
                 </Link>
@@ -32,9 +32,9 @@ function TopicNav({ groups, current }: { groups: HelpGroup[]; current: string })
 
 export function StillNeedHelp() {
   return (
-    <section aria-labelledby="still-need-help" className="mt-16 flex flex-col items-start gap-5 border border-line p-5 sm:flex-row sm:items-center sm:justify-between">
+    <section aria-labelledby="still-need-help" className="mt-16 flex flex-col items-start gap-5 border border-black p-5 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 id="still-need-help" className="font-serif text-[25px] font-normal leading-none tracking-[-0.01em]">
+        <h2 id="still-need-help" className="text-[22px] font-semibold leading-[1.15] tracking-[-0.01em]">
           Still need help?
         </h2>
         <p className="mt-2 text-[13px] text-black/65">Write to us and we&apos;ll get back to you within one working day.</p>
@@ -65,7 +65,7 @@ export function HelpShell({
 }) {
   const date = when(updated)
   return (
-    <div className="mx-auto max-w-[1360px] px-[var(--edge)] pb-28 pt-[calc(var(--header-h)+var(--edge)*2+28px)] lg:pt-[calc(var(--header-h)+var(--edge)*2+48px)]">
+    <div className="mx-auto max-w-[1360px] px-[var(--edge)] pb-28 pt-[calc(var(--bar-h)+28px)] lg:pt-[calc(var(--bar-h)+48px)]">
       <nav aria-label="Breadcrumb" className="caps">
         <Link href="/help" className="underline-offset-4 hover:underline">
           Help
@@ -78,24 +78,24 @@ export function HelpShell({
 
       <div className="mt-6 grid grid-cols-1 gap-10 lg:mt-8 lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-14 xl:grid-cols-[230px_minmax(0,760px)_200px] xl:justify-between">
         <aside className="order-2 lg:order-1">
-          <details className="group border border-line lg:hidden">
+          <details className="group border border-black lg:hidden">
             <summary className="caps flex cursor-pointer list-none items-center justify-between px-4 py-3.5">
               All help topics
               <svg viewBox="0 0 16 16" className="h-4 w-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
                 <path d="m4 6 4 4 4-4" />
               </svg>
             </summary>
-            <div className="border-t border-line px-4 py-5">
+            <div className="border-t border-black px-4 py-5">
               <TopicNav groups={groups} current={current} />
             </div>
           </details>
-          <div className="sticky top-[calc(var(--header-h)+var(--edge)*2+16px)] hidden lg:block">
+          <div className="sticky top-[calc(var(--bar-h)+16px)] hidden lg:block">
             <TopicNav groups={groups} current={current} />
           </div>
         </aside>
 
         <article className="order-1 min-w-0 lg:order-2">
-          <h1 className="border-b border-line pb-4 font-serif text-[39px] font-normal leading-[1] tracking-[-0.01em] lg:text-[59px]">{title}</h1>
+          <h1 className="border-b border-black pb-4 text-[36px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[52px]">{title}</h1>
           {date && <p className="caps mt-3 text-black/50">Updated {date}</p>}
           <div className="mt-8 lg:mt-10">{children}</div>
           <StillNeedHelp />
@@ -103,12 +103,12 @@ export function HelpShell({
 
         {contents && contents.length >= 3 ? (
           <aside className="order-3 hidden xl:block">
-            <div className="sticky top-[calc(var(--header-h)+var(--edge)*2+16px)]">
+            <div className="sticky top-[calc(var(--bar-h)+16px)]">
               <p className="caps text-black/45">On this page</p>
-              <ul className="mt-3 flex flex-col gap-2.5 border-l border-line">
+              <ul className="mt-3 flex flex-col gap-2.5 border-l border-black">
                 {contents.map((s) => (
                   <li key={s.id}>
-                    <a href={`#${s.id}`} className="-ml-px block border-l-2 border-transparent pl-3.5 text-[13px] leading-snug text-black/60 hover:border-line hover:text-black">
+                    <a href={`#${s.id}`} className="-ml-px block border-l-2 border-transparent pl-3.5 text-[13px] leading-snug text-black/60 hover:border-black hover:text-black">
                       {s.title}
                     </a>
                   </li>

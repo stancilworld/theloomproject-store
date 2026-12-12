@@ -359,6 +359,9 @@ export type SiteNavigation = {
     col1_links: FooterLink[]
     col2_title: string
     col2_links: FooterLink[]
+    // A short column of its own next to Help (Careers); its title may be empty.
+    col3_title: string
+    col3_links: FooterLink[]
     socials: { facebook: string; instagram: string; linkedin: string; youtube: string; whatsapp: string }
   }
   announcement: {
@@ -389,11 +392,10 @@ export const FALLBACK_NAVIGATION: SiteNavigation = {
     extra_links: [{ label: "Contact", href: "/contact" }],
   },
   footer: {
-    tagline: "Woven furniture, made by hand.",
+    tagline: "Woven furniture & objects.",
     col1_title: "Shop",
     col1_links: [
       { label: "All products", href: "/shop" },
-      { label: "Designers", href: "/designers" },
       { label: "Contact", href: "/contact" },
     ],
     col2_title: "Help",
@@ -405,6 +407,8 @@ export const FALLBACK_NAVIGATION: SiteNavigation = {
       { label: "Privacy", href: "/help/privacy", same_line: true },
       { label: "Terms", href: "/help/terms", same_line: true },
     ],
+    col3_title: "",
+    col3_links: [{ label: "Careers", href: "/careers" }],
     socials: { facebook: "", instagram: "", linkedin: "", youtube: "", whatsapp: "" },
   },
   announcement: { enabled: false, text: "", link_label: "", href: "", colour: "black", starts_at: null, ends_at: null, dismissible: true },

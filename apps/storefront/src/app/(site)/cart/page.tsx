@@ -15,7 +15,7 @@ async function Restored({ searchParams }: { searchParams: Promise<Record<string,
   const sp = await searchParams
   if (sp.restored !== "1") return null
   return (
-    <p role="status" className="mb-6 border border-line px-4 py-3 text-[14px]">
+    <p role="status" className="mb-6 border border-black px-4 py-3 text-[14px]">
       Welcome back. The pieces from your last visit are in your bag.
     </p>
   )

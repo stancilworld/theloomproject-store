@@ -45,7 +45,7 @@ function PanelItem({ item }: { item: ContactPanelItem }) {
   } else if (item.type === "link") body = row(v, item.button_label || "Open", /^https?:\/\//i.test(v))
   else body = <p className="whitespace-pre-line py-3 text-[14px] leading-[1.5]">{v}</p>
   return (
-    <li className="border-b border-line">
+    <li className="border-b border-black">
       {item.label && <span className="caps block pt-3 text-black/50">{item.label}</span>}
       {body}
     </li>
@@ -63,11 +63,11 @@ async function Contact({ searchParams }: { searchParams: Promise<Record<string, 
         <img src={picture} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
       </section>
       <aside className="lp-split-side">
-        <h1 className="font-serif text-[51px] font-normal leading-[1] tracking-[-0.01em] lg:text-[70px]">{page?.title || "Contact"}</h1>
+        <h1 className="text-[44px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[64px]">{page?.title || "Contact"}</h1>
         {page?.intro && <p className="mt-4 text-[15px] leading-[1.45]">{page.intro}</p>}
         {page && page.panel.length > 0 && (
           <section aria-labelledby="contact-panel" className="mt-8">
-            <h2 id="contact-panel" className="caps border-b border-line pb-2">
+            <h2 id="contact-panel" className="caps border-b border-black pb-2">
               {page.panel_title}
             </h2>
             <ul>

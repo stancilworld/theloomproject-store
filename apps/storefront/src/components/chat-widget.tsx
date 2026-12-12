@@ -70,8 +70,8 @@ function Words({ text }: { text: string }) {
   )
 }
 
-const chip = " border border-line bg-white px-4 py-[9px] text-[14px] font-medium leading-none hover:bg-chalk disabled:opacity-50"
-const box = "h-[44px] w-full border border-line bg-white px-4 text-[15px] outline-none placeholder:text-black/50 focus:"
+const chip = " border border-black bg-white px-4 py-[9px] text-[14px] font-medium leading-none hover:bg-chalk disabled:opacity-50"
+const box = "h-[44px] w-full border border-black bg-white px-4 text-[15px] outline-none placeholder:text-black/50 focus:"
 
 const never = () => () => {}
 type Kept = { session: string; msgs: Msg[]; at: number }
@@ -212,7 +212,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
           role="dialog"
           aria-label={`Chat with ${config.name}`}
           data-chat-panel
-          className={`chat-pop fixed inset-0 z-[60] flex flex-col bg-white [&>*:not(img):not(video)]:relative [&>*:not(img):not(video)]:z-[1] sm:inset-auto sm:right-[var(--edge)] sm:w-[400px] sm:border sm:border-line ${
+          className={`chat-pop fixed inset-0 z-[60] flex flex-col bg-white [&>*:not(img):not(video)]:relative [&>*:not(img):not(video)]:z-[1] sm:inset-auto sm:right-[var(--edge)] sm:w-[400px] sm:border sm:border-black ${
             /^\/products\//.test(path) ? "sm:bottom-[164px] sm:h-[min(600px,calc(100dvh-190px))]" : "sm:bottom-[calc(var(--edge)+56px)] sm:h-[min(640px,calc(100dvh-130px))]"
           }`}
         >
@@ -250,7 +250,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
                     key={q.id}
                     type="button"
                     onClick={() => quick(q)}
-                    className="group flex min-h-[92px] flex-col items-start justify-between gap-2 border border-line bg-white p-3.5 text-left text-[15px] font-medium leading-tight transition-colors hover:bg-chalk focus-visible:bg-ink text-white focus-visible:outline-none"
+                    className="group flex min-h-[92px] flex-col items-start justify-between gap-2 border border-black bg-white p-3.5 text-left text-[15px] font-medium leading-tight transition-colors hover:bg-chalk focus-visible:bg-ink text-white focus-visible:outline-none"
                   >
                     <QuickIcon action={q.action} />
                     {q.label}
@@ -292,7 +292,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
                         <Link
                           key={p.handle}
                           href={`/products/${p.handle}`}
-                          className="w-[148px] shrink-0 border border-line bg-white p-2 transition-transform hover:-translate-y-0.5"
+                          className="w-[148px] shrink-0 border border-black bg-white p-2 transition-transform hover:-translate-y-0.5"
                         >
                           <span className="relative block aspect-[232/211] w-full overflow-hidden bg-placeholder">
                             {p.thumbnail && <Image src={p.thumbnail} alt="" fill sizes="148px" className="object-cover" />}
@@ -309,7 +309,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
             {busy && (
               <div className="flex items-end gap-2" aria-label="Typing">
                 <Sticker size="xs" />
-                <span className="flex gap-1 border border-line bg-white px-4 py-3.5">
+                <span className="flex gap-1 border border-black bg-white px-4 py-3.5">
                   {[0, 1, 2].map((i) => (
                     <span key={i} className="h-[7px] w-[7px] animate-bounce bg-black motion-reduce:animate-none" style={{ animationDelay: `${i * 150}ms` }} />
                   ))}
@@ -367,7 +367,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
               ask(text)
             }}
           >
-            <div className="flex items-center gap-1 border border-line bg-white p-1 pl-4">
+            <div className="flex items-center gap-1 border border-black bg-white p-1 pl-4">
               <label htmlFor="chat-input" className="sr-only">
                 Your question
               </label>
@@ -404,7 +404,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
           aria-label={open ? "Close chat" : config.launcher_label ? undefined : `Chat with ${config.name}`}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
-          className={`flex h-[44px] items-center justify-center gap-2 border border-line bg-black text-white hover:bg-white hover:text-black ${
+          className={`flex h-[44px] items-center justify-center gap-2 border border-black bg-black text-white hover:bg-white hover:text-black ${
             open || !config.launcher_label ? "w-[44px]" : "pl-3 pr-4"
           }`}
         >
@@ -426,7 +426,7 @@ export function ChatWidget({ config }: { config: ChatbotConfig }) {
 function Sticker({ size }: { size: "sm" | "xs" }) {
   const box = size === "sm" ? "h-[42px] w-[42px]" : "h-[30px] w-[30px]"
   return (
-    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center overflow-hidden border border-line bg-white ${box}`}>
+    <span aria-hidden="true" className={`flex shrink-0 items-center justify-center overflow-hidden border border-black bg-white ${box}`}>
       <Image src="/icon.png" alt="" width={64} height={64} className="h-full w-full object-cover" />
     </span>
   )
@@ -438,7 +438,7 @@ function HeaderButtons({ onClose }: { onClose: () => void }) {
       type="button"
       aria-label="Close chat"
       onClick={onClose}
-      className="flex h-[36px] w-[36px] shrink-0 items-center justify-center border border-line bg-white hover:bg-black hover:text-white"
+      className="flex h-[36px] w-[36px] shrink-0 items-center justify-center border border-black bg-white hover:bg-black hover:text-white"
     >
       <CloseIcon className="h-[16px] w-[16px]" />
     </button>
@@ -482,7 +482,7 @@ function QuickIcon({ action }: { action: ChatbotConfig["quick"][number]["action"
 
 function Bubble({ children }: { children: React.ReactNode }) {
   return (
-    <p className="max-w-[calc(100%-44px)] whitespace-pre-wrap break-words border border-line bg-white px-4 py-2.5 text-[15px] leading-[22px]">
+    <p className="max-w-[calc(100%-44px)] whitespace-pre-wrap break-words border border-black bg-white px-4 py-2.5 text-[15px] leading-[22px]">
       {children}
     </p>
   )
@@ -494,14 +494,14 @@ const STEP_LABEL: Record<string, string> = { placed: "Placed", packed: "Packed",
 function OrderCard({ o }: { o: ChatOrder }) {
   const at = STEPS.indexOf(o.step)
   return (
-    <div data-chat-order className="min-w-0 flex-1 border border-line bg-white p-4">
+    <div data-chat-order className="min-w-0 flex-1 border border-black bg-white p-4">
       <p className="text-[13px] text-muted">Order #{o.display_id}</p>
       <p className="mt-0.5 text-[16px] font-semibold">{o.step_text}</p>
       {o.step !== "canceled" && (
         <ol className="mt-3 grid grid-cols-4 gap-1" aria-label="Progress">
           {STEPS.map((s, i) => (
             <li key={s} className="flex flex-col gap-1">
-              <span className={`h-[7px] border border-line ${i <= at ? "bg-ink" : "bg-white"}`} />
+              <span className={`h-[7px] border border-black ${i <= at ? "bg-ink" : "bg-white"}`} />
               <span className={`text-[11px] ${i <= at ? "font-medium" : "text-muted"}`}>{STEP_LABEL[s]}</span>
             </li>
           ))}
@@ -539,7 +539,7 @@ function TrackForm({ session, onDone, onCancel }: { session: () => string; onDon
   return (
     <form
       data-chat-track
-      className="ml-[38px] flex flex-col gap-2 border border-line bg-white p-3.5"
+      className="ml-[38px] flex flex-col gap-2 border border-black bg-white p-3.5"
       onSubmit={async (e) => {
         e.preventDefault()
         setBusy(true)
@@ -609,7 +609,7 @@ function MessageForm({ session, intro, lastQuestion, onDone, onCancel }: { sessi
   return (
     <form
       data-chat-message
-      className="ml-[38px] flex flex-col gap-2 border border-line bg-white p-3.5"
+      className="ml-[38px] flex flex-col gap-2 border border-black bg-white p-3.5"
       onSubmit={async (e) => {
         e.preventDefault()
         setBusy(true)
@@ -641,7 +641,7 @@ function MessageForm({ session, intro, lastQuestion, onDone, onCancel }: { sessi
         id="chat-message"
         rows={3}
         maxLength={3000}
-        className={`w-full border border-line bg-white px-4 py-2.5 text-[14px] outline-none placeholder:text-black/50 focus:ring-2 focus:ring-black/20 ${errors.message ? "border-red-600" : ""}`}
+        className={`w-full border border-black bg-white px-4 py-2.5 text-[14px] outline-none placeholder:text-black/50 focus:ring-2 focus:ring-black/20 ${errors.message ? "border-red-600" : ""}`}
         placeholder="Your question"
         value={v.message}
         onChange={(e) => setV({ ...v, message: e.target.value })}

@@ -1,59 +1,78 @@
-import Link from "next/link"
+"use client"
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import { useState, useSyncExternalStore } from "react"
 import { type GridProduct, ProductGrid } from "./product-grid"
+import { Space, type SpaceItem } from "./space"
 
-export type HomeHero = { handle: string; title: string; sub: string | null; price: string | null; image: string }
+type View = "space" | "grid"
+const KEY = "loom_home_view"
 
-// The homepage: one piece large, the opening words beside it, then the whole collection.
+const noSubscribe = () => () => {}
+const savedView = (): View | null => {
+  try {
+    const saved = localStorage.getItem(KEY)
+    if (saved === "grid" || saved === "space") return saved
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "grid" : null
+  } catch {
+    return null
+  }
+}
+
+// The homepage: the collection floating in Space, or laid out in the Grid. The switch at the
+// bottom changes between them; the choice is remembered on this device.
 export function HomeViews({
-  hero,
+  space,
   grid,
+  logo,
   intro,
   footer,
 }: {
-  hero: HomeHero | null
+  space: SpaceItem[]
   grid: GridProduct[]
+  logo: string | null
   intro: { title: string | null; body: string | null }
   footer: React.ReactNode
 }) {
+  const params = useSearchParams()
+  const router = useRouter()
+  const pathname = usePathname()
+  const raw = params.get("view")
+  const asked: View | null = raw === "grid" || raw === "space" ? raw : null
+  // The last choice on this device (or the Grid for people who prefer less motion).
+  const saved = useSyncExternalStore(noSubscribe, savedView, () => null)
+  const [chosen, setChosen] = useState<View | null>(null)
+  const view: View = asked ?? chosen ?? saved ?? "space"
+
+  const choose = (v: View) => {
+    setChosen(v)
+    try {
+      localStorage.setItem(KEY, v)
+    } catch {}
+    if (asked) router.replace(pathname, { scroll: false })
+    window.scrollTo({ top: 0 })
+  }
+
   return (
     <>
-      <section className="lp-hero" aria-labelledby="home-title">
-        <div className="lp-hero-text">
-          <h1 id="home-title" className="font-serif text-[46px] leading-[1.02] tracking-[-0.015em] lg:text-[clamp(56px,5.6vw,92px)]">
-            {intro.title || (
-              <>
-                Furniture, <em>woven</em> by hand.
-              </>
-            )}
-          </h1>
-          {intro.body && <p className="mt-6 max-w-[42ch] text-[15px] leading-[1.55] text-black/70">{intro.body}</p>}
-          <Link href="/shop" className="lp-thread-link mt-9">
-            See the collection
-          </Link>
+      {view === "space" ? (
+        <Space items={space} logo={logo} intro={intro} />
+      ) : (
+        <div className="pt-[var(--bar-h)]">
+          <h1 className="sr-only">The collection</h1>
+          <ProductGrid products={grid} />
+          {footer}
+          <div className="h-24" />
         </div>
-        {hero && (
-          <Link href={`/products/${hero.handle}`} className="lp-hero-piece group">
-            {/* eslint-disable-next-line @next/next/no-img-element -- the cut-out piece, contained */}
-            <img src={hero.image} alt={hero.title} fetchPriority="high" />
-            <span className="lp-hero-caption">
-              <span className="font-serif text-[20px]">{hero.title}</span>
-              <span className="text-black/55">{[hero.sub, hero.price].filter(Boolean).join(" · ")}</span>
-            </span>
-          </Link>
-        )}
-      </section>
-      <section aria-labelledby="home-collection">
-        <div className="flex items-baseline justify-between px-[var(--edge)] pb-2 pt-16">
-          <h2 id="home-collection" className="font-serif text-[30px] tracking-[-0.01em] lg:text-[40px]">
-            The collection
-          </h2>
-          <Link href="/shop" className="caps underline-offset-4 hover:underline">
-            Shop all {grid.length}
-          </Link>
-        </div>
-        <ProductGrid products={grid} />
-      </section>
-      {footer}
+      )}
+      <div className="lp-switch" role="group" aria-label="How to show the collection">
+        <button type="button" aria-pressed={view === "space"} onClick={() => choose("space")}>
+          Space
+        </button>
+        <button type="button" aria-pressed={view === "grid"} onClick={() => choose("grid")}>
+          Grid
+        </button>
+      </div>
     </>
   )
 }

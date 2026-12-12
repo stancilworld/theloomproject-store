@@ -10,6 +10,7 @@ import type { FooterLink, NavLink } from "@/lib/data"
 import { formatPrice } from "@/lib/format"
 import type { ShipTo } from "@/lib/region"
 import { setShipTo } from "@/lib/region-actions"
+import { flying } from "@/lib/piece-flight"
 import { track } from "@/lib/tracking/engine"
 import { CloseIcon, GlobeIcon, MailIcon, MenuIcon, SearchIcon } from "./icons"
 import { Logo, Wordmark } from "./wordmark"
@@ -52,7 +53,7 @@ function SearchBox({ onClose }: { onClose: () => void }) {
     }
   }, [term])
   return (
-    <div className="border-t border-line">
+    <div className="border-t border-black/15">
       <form
         role="search"
         onSubmit={(e) => {
@@ -62,7 +63,7 @@ function SearchBox({ onClose }: { onClose: () => void }) {
             router.push(`/shop?q=${encodeURIComponent(q.trim())}`)
           }
         }}
-        className="flex items-center gap-2 px-3 py-3"
+        className="mx-auto flex max-w-[760px] items-center gap-2 px-[var(--edge)] py-4"
       >
         <label htmlFor="lp-search" className="sr-only">
           Search the shop
@@ -74,21 +75,21 @@ function SearchBox({ onClose }: { onClose: () => void }) {
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search: chair, rug, indigo…"
           autoComplete="off"
-          className="h-10 min-w-0 flex-1 border-0 bg-transparent px-1 text-[18px] font-semibold uppercase tracking-[-0.01em] outline-none placeholder:font-normal placeholder:normal-case placeholder:text-black/35"
+          className="h-10 min-w-0 flex-1 border-0 bg-transparent px-1 text-[20px] font-medium outline-none placeholder:font-normal placeholder:text-black/35"
         />
         {busy && <span className="caps text-black/40">…</span>}
       </form>
       {shown.length > 0 && (
-        <ul className="max-h-[52svh] overflow-y-auto border-t border-line">
+        <ul className="mx-auto max-h-[52svh] max-w-[760px] overflow-y-auto border-t border-black/15">
           {shown.map((r) => (
-            <li key={r.handle} className="border-b border-line last:border-b-0">
+            <li key={r.handle} className="border-b border-black/15 last:border-b-0">
               <Link href={`/products/${r.handle}`} onClick={onClose} className="flex items-center gap-3 px-3 py-2 hover:bg-chalk">
                 <span className="relative h-14 w-14 shrink-0 bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {r.image && <img src={r.image} alt="" className="absolute inset-0 h-full w-full object-contain" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-serif text-[18px] font-normal leading-tight">{r.title}</span>
+                  <span className="block truncate text-[15px] font-medium leading-tight">{r.title}</span>
                   {r.subtitle && <span className="block truncate text-[12px] text-black/60">{r.subtitle}</span>}
                 </span>
                 <span className="caps shrink-0">{formatPrice(r.price, r.currency)}</span>
@@ -97,7 +98,9 @@ function SearchBox({ onClose }: { onClose: () => void }) {
           ))}
         </ul>
       )}
-      {term.length >= 2 && !busy && shown.length === 0 && <p className="border-t border-line px-4 py-4 text-[13px] text-black/60">Nothing matches “{q.trim()}”.</p>}
+      {term.length >= 2 && !busy && shown.length === 0 && (
+        <p className="mx-auto max-w-[760px] border-t border-black/15 px-[var(--edge)] py-4 text-[14px] text-black/60">Nothing matches “{q.trim()}”.</p>
+      )}
     </div>
   )
 }
@@ -117,18 +120,18 @@ function NewsletterBox({ title, body, button }: ShellProps["newsletter"]) {
     }
   }
   return (
-    <div className="border-t border-line px-5 py-6 text-center">
-      <p className="font-serif text-[25px] font-normal leading-none tracking-[-0.01em]">{title}</p>
+    <div className="border-t border-black/15 px-5 py-6 text-center">
+      <p className="text-[22px] font-semibold leading-[1.15] tracking-[-0.01em]">{title}</p>
       {body && <p className="mx-auto mt-3 max-w-[320px] text-[13px] text-black/70">{body}</p>}
       {state === "done" ? (
         <p className="mt-5 caps">Thank you. You&apos;re on the list.</p>
       ) : (
-        <form onSubmit={submit} className="mt-5 flex border border-line">
+        <form onSubmit={submit} className="mt-5 flex border border-black">
           <label htmlFor="lp-news" className="sr-only">
             Email
           </label>
           <input id="lp-news" name="email" type="email" required autoComplete="email" placeholder="Your email" className="h-11 min-w-0 flex-1 bg-white px-3 text-[14px] outline-none" />
-          <button type="submit" disabled={state === "sending"} className="caps h-11 shrink-0 border-l border-line bg-black px-4 text-white disabled:opacity-60">
+          <button type="submit" disabled={state === "sending"} className="caps h-11 shrink-0 border-l border-black bg-black px-4 text-white disabled:opacity-60">
             {state === "sending" ? "…" : button || "Subscribe"}
           </button>
         </form>
@@ -164,12 +167,12 @@ function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     <aside
       aria-label="Bag"
       aria-hidden={!open}
-      className={`fixed inset-y-0 right-0 z-[66] flex w-full max-w-[var(--side-w)] flex-col border-l border-line bg-white transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] max-lg:max-w-[440px] ${
+      className={`fixed inset-y-0 right-0 z-[66] flex w-full max-w-[var(--side-w)] flex-col border-l border-black bg-white transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] max-lg:max-w-[440px] ${
         open ? "translate-x-0" : "pointer-events-none translate-x-full"
       }`}
     >
-      <div className="flex h-[calc(var(--edge)*2+var(--header-h))] shrink-0 items-center justify-between border-b border-line px-[var(--edge)]">
-        <p className="font-serif text-[25px] font-normal tracking-[-0.01em]">Bag{bag?.count ? ` (${bag.count})` : ""}</p>
+      <div className="flex h-[var(--bar-top)] shrink-0 items-center justify-between border-b border-black/15 px-[var(--edge)]">
+        <p className="text-[20px] font-semibold tracking-[-0.01em]">Bag{bag?.count ? ` (${bag.count})` : ""}</p>
         <button type="button" onClick={onClose} className="lp-square" aria-label="Close the bag">
           <CloseIcon size={18} />
         </button>
@@ -187,14 +190,14 @@ function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
         ) : (
           <ul>
             {bag.items.map((l) => (
-              <li key={l.id} className="flex gap-4 border-b border-line px-[var(--edge)] py-4">
-                <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="relative h-[88px] w-[88px] shrink-0 border border-line bg-white">
+              <li key={l.id} className="flex gap-4 border-b border-black px-[var(--edge)] py-4">
+                <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="relative h-[88px] w-[88px] shrink-0 border border-black bg-white">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {l.thumbnail && <img src={l.thumbnail} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-contain" />}
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col">
                   <div className="flex items-start justify-between gap-3">
-                    <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="font-serif text-[19px] font-normal leading-tight">
+                    <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="text-[16px] font-bold uppercase leading-tight">
                       {l.title}
                     </Link>
                     <span className="caps shrink-0">{formatPrice(l.total, currency)}</span>
@@ -202,7 +205,7 @@ function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
                   {l.variant && <p className="mt-0.5 text-[12px] text-black/60">{l.variant}</p>}
                   {!l.selected && <p className="mt-0.5 text-[12px] text-black/60">Saved for later (not in this order)</p>}
                   <div className="mt-auto flex items-center justify-between pt-3">
-                    <div className="flex h-8 items-center border border-line">
+                    <div className="flex h-8 items-center border border-black">
                       <button type="button" aria-label="One less" className="h-full w-8" onClick={() => change(() => updateLine(l.id, l.quantity - 1))}>
                         −
                       </button>
@@ -222,7 +225,7 @@ function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
         )}
       </div>
       {bag && bag.items.length > 0 && (
-        <div className="shrink-0 border-t border-line px-[var(--edge)] py-5">
+        <div className="shrink-0 border-t border-black px-[var(--edge)] py-5">
           <div className="flex items-baseline justify-between">
             <span className="caps">Subtotal</span>
             <span className="text-[20px] font-bold">{formatPrice(bag.item_total, currency)}</span>
@@ -255,6 +258,8 @@ function useNavigationVeil() {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
       const a = (e.target as Element).closest("a")
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return
+      // A piece opening from the Grid has its own white cover (lib/piece-flight).
+      if (flying()) return
       const url = new URL(a.href, location.href)
       if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return
       const from = `${location.pathname}?${location.search.replace(/^\?/, "")}`
@@ -290,7 +295,11 @@ function Preloader({ logo }: { logo: string | null }) {
   const [finished, setFinished] = useState(false)
   // In the page as sent (the script decides whether it shows); in the browser, only on the
   // first page of a visit.
-  const first = useSyncExternalStore(noSubscribe, () => document.documentElement.hasAttribute("data-preload"), () => true)
+  const first = useSyncExternalStore(
+    noSubscribe,
+    () => document.documentElement.hasAttribute("data-preload"),
+    () => true,
+  )
   useEffect(() => {
     const html = document.documentElement
     if (!html.hasAttribute("data-preload")) return
@@ -299,18 +308,18 @@ function Preloader({ logo }: { logo: string | null }) {
     } catch {}
     const started = performance.now()
     const finish = () => {
-      const wait = Math.max(0, 900 - (performance.now() - started))
+      const wait = Math.max(0, 350 - (performance.now() - started))
       setTimeout(() => {
         setGone(true)
         setTimeout(() => {
           html.removeAttribute("data-preload")
           setFinished(true)
-        }, 650)
+        }, 450)
       }, wait)
     }
     if (document.readyState === "complete") finish()
     else window.addEventListener("load", finish, { once: true })
-    const safety = setTimeout(finish, 4000)
+    const safety = setTimeout(finish, 2500)
     return () => clearTimeout(safety)
   }, [])
   if (!first || finished) return null
@@ -318,7 +327,7 @@ function Preloader({ logo }: { logo: string | null }) {
     <>
       <script dangerouslySetInnerHTML={{ __html: PRELOAD_SCRIPT }} />
       <div className="lp-preloader" data-gone={gone ? "" : undefined} aria-hidden="true">
-        <Logo src={logo} className="max-h-[90px] w-auto max-w-[70vw]" wordmarkClass="text-[clamp(44px,9vw,120px)]" />
+        <Logo src={logo} className="max-h-[72px] w-auto max-w-[56vw]" wordmarkClass="lp-intro-word" />
       </div>
     </>
   )
@@ -330,6 +339,7 @@ export function Shell(props: ShellProps) {
   const [drop, setDrop] = useState<Drop>(null)
   const [bagOpen, setBagOpen] = useState(false)
   const [count, setCount] = useState(0)
+  const [scrolled, setScrolled] = useState(false)
   const [shipping, startShip] = useTransition()
 
   // Close everything when the page changes (set while rendering, React's way to reset state
@@ -359,6 +369,14 @@ export function Shell(props: ShellProps) {
       window.removeEventListener("loom:open-bag", opened)
       window.removeEventListener("focus", load)
     }
+  }, [])
+
+  // A hairline under the bar once the page has scrolled under it.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
   // Esc closes; the page behind doesn't scroll while something is open.
@@ -394,68 +412,66 @@ export function Shell(props: ShellProps) {
 
   const links = [{ label: props.menu.shop_label || "Shop", href: "/shop" }, ...props.menu.links]
   const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`))
+  const menuOpen = drop === "menu" || drop === "newsletter"
 
   return (
     <>
       <Preloader logo={props.logo} />
       <div className="lp-blur" data-open={anything ? "" : undefined} onClick={() => (setDrop(null), setBagOpen(false))} aria-hidden="true" />
-      <header className="lp-header" style={drop ? { zIndex: 62 } : undefined}>
+      <header className="lp-header" data-scrolled={scrolled || drop ? "" : undefined} style={drop ? { zIndex: 62 } : undefined}>
         <div className="lp-header-row">
-          <Link href="/" className="lp-logo" aria-label="The Loom Project, home">
-            <Logo src={props.logo} className="max-h-[28px] w-auto" />
-          </Link>
-          <nav aria-label="Main" className="lp-nav">
-            {links.map((l) => (
-              <Link key={l.href + l.label} href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>
-                {l.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex items-center justify-end gap-1 lg:gap-4">
+          <div className="flex items-center gap-5">
+            <button type="button" className="lp-icon-btn -ml-2 lg:hidden" aria-label={menuOpen ? "Close the menu" : "Open the menu"} aria-expanded={menuOpen} onClick={() => toggle("menu")}>
+              {menuOpen ? <CloseIcon /> : <MenuIcon />}
+            </button>
             <button
               type="button"
               disabled={shipping}
               onClick={() => ship(props.shipTo === "in" ? "intl" : "in")}
-              className="lp-bar-text max-lg:hidden disabled:opacity-50"
+              className="lp-bar-text gap-2 disabled:opacity-50 max-lg:hidden"
               title="Prices and delivery for your country"
             >
+              <GlobeIcon />
               {shipping ? "…" : props.shipTo === "in" ? "India ₹" : "World $"}
             </button>
             <Link href="/account" className="lp-bar-text max-lg:hidden">
               {props.signedIn ? "Account" : "Sign in"}
             </Link>
+          </div>
+          <Link href="/" className="lp-logo" aria-label="The Loom Project, home">
+            <Logo src={props.logo} className="max-h-[30px] w-auto" />
+          </Link>
+          <div className="flex items-center justify-end gap-3 lg:gap-5">
             <button type="button" className="lp-icon-btn" aria-label={drop === "search" ? "Close search" : "Search"} aria-expanded={drop === "search"} onClick={() => toggle("search")}>
               {drop === "search" ? <CloseIcon size={20} /> : <SearchIcon />}
             </button>
             <button
               type="button"
-              className="lp-bar-text"
+              className="lp-bar-text -mr-0.5"
               aria-label={count ? `Bag, ${count} item${count === 1 ? "" : "s"}` : "Bag"}
               onClick={() => {
                 setDrop(null)
                 setBagOpen((o) => !o)
               }}
             >
-              Bag<span className="lp-bag-count">{count > 99 ? "99+" : count}</span>
-            </button>
-            <button
-              type="button"
-              className="lp-icon-btn -mr-1 lg:hidden"
-              aria-label={drop === "menu" || drop === "newsletter" ? "Close the menu" : "Open the menu"}
-              aria-expanded={drop === "menu" || drop === "newsletter"}
-              onClick={() => toggle("menu")}
-            >
-              {drop === "menu" || drop === "newsletter" ? <CloseIcon /> : <MenuIcon />}
+              Bag{count > 0 ? ` (${count > 99 ? "99+" : count})` : ""}
             </button>
           </div>
         </div>
+        <nav aria-label="Main" className="lp-nav">
+          {links.map((l) => (
+            <Link key={l.href + l.label} href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
 
         <div className="lp-drop" data-open={drop ? "" : undefined}>
           <div>
             {drop === "search" && <SearchBox onClose={() => setDrop(null)} />}
             {drop === "newsletter" && <NewsletterBox {...props.newsletter} />}
             {drop === "menu" && (
-              <nav aria-label="Menu" className="border-t border-line">
+              <nav aria-label="Menu" className="border-t border-black/15">
                 <div className="lp-menu-links">
                   {links.map((l) => (
                     <Link key={l.href + l.label} href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>
@@ -463,23 +479,23 @@ export function Shell(props: ShellProps) {
                     </Link>
                   ))}
                 </div>
-                <div className="grid grid-cols-2 border-t border-line">
+                <div className="grid grid-cols-2 border-t border-black/15">
                   <button
                     type="button"
                     disabled={shipping}
                     onClick={() => ship(props.shipTo === "in" ? "intl" : "in")}
-                    className="caps flex h-12 items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex h-12 items-center justify-center gap-2 text-[14px] font-medium disabled:opacity-50"
                     title="Prices and delivery for your country"
                   >
                     <GlobeIcon />
-                    {shipping ? "…" : props.shipTo === "in" ? "Ship to: India ₹" : "Ship to: World $"}
+                    {shipping ? "…" : props.shipTo === "in" ? "Ship to India ₹" : "Ship worldwide $"}
                   </button>
-                  <button type="button" onClick={() => setDrop("newsletter")} className="caps flex h-12 items-center justify-center gap-2 border-l border-line">
+                  <button type="button" onClick={() => setDrop("newsletter")} className="flex h-12 items-center justify-center gap-2 border-l border-black/15 text-[14px] font-medium">
                     <MailIcon />
                     Newsletter
                   </button>
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-[13px]">
+                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-black px-4 py-3 text-[13px] font-medium text-white">
                   <Link href="/account">{props.signedIn ? "Your account" : "Sign in"}</Link>
                   <Link href="/list">Saved</Link>
                   {props.footer.links.slice(0, 4).map((l) => (
@@ -488,9 +504,6 @@ export function Shell(props: ShellProps) {
                     </Link>
                   ))}
                 </div>
-                <p className="px-4 pb-4 text-center text-[12px] text-black/55">
-                  {props.footer.tagline} · © {new Date().getFullYear()} The Loom Project
-                </p>
               </nav>
             )}
           </div>

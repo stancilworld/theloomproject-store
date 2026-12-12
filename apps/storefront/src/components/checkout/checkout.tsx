@@ -121,19 +121,19 @@ function Summary({ cart, config, coupons, onCart }: { cart: Cart; config: Checko
   const saving = Math.max(0, full - (cart.item_total ?? 0)) + (cart.discount_total ?? 0)
   const shipped = (cart.shipping_methods ?? []).length > 0
   return (
-    <aside className="h-fit border border-line lg:sticky lg:top-[calc(var(--header-h)+var(--edge)*2)]" aria-labelledby="order-summary">
-      <h2 id="order-summary" className="caps border-b border-line px-4 py-3">
+    <aside className="h-fit border border-black lg:sticky lg:top-[var(--bar-h)]" aria-labelledby="order-summary">
+      <h2 id="order-summary" className="caps border-b border-black px-4 py-3">
         Your order · {count} {count === 1 ? "piece" : "pieces"}
       </h2>
       <ul>
         {items.map((l) => (
-          <li key={l.id} className="flex items-center gap-3 border-b border-line px-4 py-3">
-            <span className="relative h-16 w-16 shrink-0 border border-line bg-white">
+          <li key={l.id} className="flex items-center gap-3 border-b border-black px-4 py-3">
+            <span className="relative h-16 w-16 shrink-0 border border-black bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {l.thumbnail && <img src={l.thumbnail} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-contain" />}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-serif text-[17px] font-normal leading-tight">{l.product_title}</span>
+              <span className="block truncate text-[14px] font-bold uppercase leading-tight">{l.product_title}</span>
               <span className="block text-[12px] text-black/60">
                 {l.variant_title && l.variant_title !== "Default" ? `${l.variant_title} · ` : ""}× {l.quantity}
               </span>
@@ -172,11 +172,11 @@ function Summary({ cart, config, coupons, onCart }: { cart: Cart; config: Checko
         </div>
       </dl>
       {coupons && <CouponBox cart={cart} onCart={onCart} />}
-      <div className="flex items-baseline justify-between border-t border-line px-4 py-4">
+      <div className="flex items-baseline justify-between border-t border-black px-4 py-4">
         <span className="caps">Total</span>
         <span className="text-[24px] font-bold tracking-[-0.02em]">{formatPrice(cart.total ?? 0, currency)}</span>
       </div>
-      <p className="border-t border-line px-4 py-3 text-[12px] leading-snug text-black/60">
+      <p className="border-t border-black px-4 py-3 text-[12px] leading-snug text-black/60">
         {india
           ? config.delivery_text || "Made to order and delivered to your door."
           : "Shipped door to door with tracking. Import duties and taxes of your country are paid to the courier on delivery."}{" "}
@@ -190,13 +190,13 @@ function Summary({ cart, config, coupons, onCart }: { cart: Cart; config: Checko
 
 function PayOption({ checked, onSelect, title, text, disabled }: { checked: boolean; onSelect: () => void; title: string; text: string; disabled?: string | null }) {
   return (
-    <label className={`-mt-px flex cursor-pointer items-start gap-4 border border-line p-4 ${checked ? "bg-black text-white" : "bg-white"} ${disabled ? "cursor-not-allowed opacity-45" : ""}`}>
+    <label className={`-mt-px flex cursor-pointer items-start gap-4 border border-black p-4 ${checked ? "bg-black text-white" : "bg-white"} ${disabled ? "cursor-not-allowed opacity-45" : ""}`}>
       <input type="radio" name="payment" className="sr-only" checked={checked} disabled={!!disabled} onChange={onSelect} />
-      <span className={`mt-[2px] flex h-[18px] w-[18px] shrink-0 items-center justify-center border ${checked ? "border-white" : "border-line"}`}>
+      <span className={`mt-[2px] flex h-[18px] w-[18px] shrink-0 items-center justify-center border ${checked ? "border-white" : "border-black"}`}>
         {checked && <span className="h-[10px] w-[10px] bg-white" />}
       </span>
       <span>
-        <span className="block font-serif text-[19px] font-normal leading-tight">{title}</span>
+        <span className="block text-[16px] font-bold uppercase leading-tight">{title}</span>
         <span className={`mt-1 block text-[13px] ${checked ? "text-white/75" : "text-black/60"}`}>{disabled || text}</span>
       </span>
     </label>
@@ -390,7 +390,7 @@ export function Checkout({ config, customer, coupons = true, countries }: { conf
       <div ref={top}>
         <Steps current={1} />
         <div className="mt-10 max-w-[560px]">
-          <p className="font-serif text-[25px] font-normal leading-tight">Nothing to check out yet</p>
+          <p className="text-[22px] font-semibold leading-tight">Nothing to check out yet</p>
           <p className="mt-2 text-[15px]">Tick the pieces you want in your bag, then press Checkout.</p>
           <Link href="/cart" className="btn btn-solid mt-6">
             Go to your bag
@@ -404,10 +404,10 @@ export function Checkout({ config, customer, coupons = true, countries }: { conf
   const countryName = (code?: string | null) => (code === "in" ? "India" : (countries.find((c) => c.code === code)?.name ?? code?.toUpperCase() ?? ""))
 
   return (
-    <div ref={top} className="scroll-mt-[calc(var(--header-h)+var(--edge)*2+16px)]">
+    <div ref={top} className="scroll-mt-[calc(var(--bar-h)+16px)]">
       <Steps current={phase === "address" ? 1 : 2} />
       {back && (
-        <p role="status" className={`mt-6 border px-4 py-3 text-[14px] ${back === "checking" ? "border-line" : "border-love text-love"}`}>
+        <p role="status" className={`mt-6 border px-4 py-3 text-[14px] ${back === "checking" ? "border-black" : "border-love text-love"}`}>
           {back === "checking"
             ? "PayU is still confirming your payment. If it went through, your order is placed automatically within a few minutes and you'll get an email. Please don't pay again."
             : "The payment wasn't completed, so no order was placed. If money was taken, PayU returns it automatically. You can try again below."}
@@ -417,8 +417,8 @@ export function Checkout({ config, customer, coupons = true, countries }: { conf
         <div>
           {phase === "address" ? (
             <form onSubmit={continueToPayment} noValidate>
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
-                <h2 className="font-serif text-[25px] font-normal tracking-[-0.01em]">{abroad ? "Shipping address" : "Delivery address"}</h2>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-black pb-2">
+                <h2 className="text-[22px] font-semibold tracking-[-0.01em]">{abroad ? "Shipping address" : "Delivery address"}</h2>
                 {!customer && (
                   <Link href="/account?next=/checkout" className="caps underline underline-offset-4">
                     Have an account? Sign in
@@ -534,8 +534,8 @@ export function Checkout({ config, customer, coupons = true, countries }: { conf
             </form>
           ) : (
             <div>
-              <h2 className="border-b border-line pb-2 font-serif text-[25px] font-normal tracking-[-0.01em]">Payment</h2>
-              <div className="mt-5 flex items-start justify-between gap-4 border border-line p-4 text-[13px]">
+              <h2 className="border-b border-black pb-2 text-[22px] font-semibold tracking-[-0.01em]">Payment</h2>
+              <div className="mt-5 flex items-start justify-between gap-4 border border-black p-4 text-[13px]">
                 <div>
                   <p className="caps">
                     {abroad ? "Shipping" : "Delivering"} to {a?.first_name} {a?.last_name}

@@ -19,11 +19,11 @@ async function AccountOrder({ params }: PageProps<"/account/orders/[id]">) {
   }
   return (
     <>
-      <div className="mb-8 border-b border-line pb-4">
+      <div className="mb-8 border-b border-black pb-4">
         <Link href="/account" className="caps mb-2 inline-block underline underline-offset-4">
           ← Your account
         </Link>
-        <h1 className="font-serif text-[39px] font-normal leading-[1] tracking-[-0.01em] lg:text-[59px]">Order #{order.display_id}</h1>
+        <h1 className="text-[36px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[52px]">Order #{order.display_id}</h1>
         <p className="caps mt-2 text-black/60">Placed on {orderDate(order.created_at)}</p>
       </div>
       <OrderDetails order={order} />

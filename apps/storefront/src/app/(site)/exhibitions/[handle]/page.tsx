@@ -54,11 +54,11 @@ async function Exhibition({ params }: { params: Promise<{ handle: string }> }) {
       </section>
       <aside className="lp-split-side">
         <p className="caps">Exhibition{e.year ? ` · ${e.year}` : ""}</p>
-        <h1 className="mt-2 font-serif text-[46px] font-normal leading-[1] tracking-[-0.01em] lg:text-[57px]">{e.title}</h1>
+        <h1 className="mt-2 text-[40px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[52px]">{e.title}</h1>
         {facts.length > 0 && (
-          <dl className="mt-6 border-t border-line">
+          <dl className="mt-6 border-t border-black">
             {facts.map(([k, v]) => (
-              <div key={k} className="flex justify-between gap-6 border-b border-line py-2.5">
+              <div key={k} className="flex justify-between gap-6 border-b border-black py-2.5">
                 <dt className="caps">{k}</dt>
                 <dd className="text-right text-[13px]">{v}</dd>
               </div>
@@ -68,7 +68,7 @@ async function Exhibition({ params }: { params: Promise<{ handle: string }> }) {
         {e.body && <RichText text={e.body} className="lp-prose mt-6 text-[15px]" />}
         {pieces.length > 0 && (
           <>
-            <h2 className="mt-12 border-b border-line pb-2 font-serif text-[25px] font-normal tracking-[-0.01em]">
+            <h2 className="mt-12 border-b border-black pb-2 text-[22px] font-semibold tracking-[-0.01em]">
               On show <sup className="text-[11px]">{pieces.length}</sup>
             </h2>
             <div className="mt-4">
