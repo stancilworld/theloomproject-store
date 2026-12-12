@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { launch } from "@/lib/piece-flight"
 import { Logo } from "./wordmark"
 
@@ -53,6 +53,10 @@ const place = (items: SpaceItem[]): Placed[] => {
   })
 }
 
+// Whether the wordmark has already greeted this visit (until the page is opened again or
+// refreshed): coming back to Space from the Grid or another page doesn't bring it back.
+let greeted = false
+
 export function Space({ items, logo, intro }: { items: SpaceItem[]; logo: string | null; intro: { title: string | null; body: string | null } }) {
   const router = useRouter()
   const placed = useMemo(() => place(items), [items])
@@ -102,11 +106,6 @@ export function Space({ items, logo, intro }: { items: SpaceItem[]; logo: string
         n.style.visibility = o < 0.02 ? "hidden" : "visible"
         n.style.pointerEvents = o > 0.45 ? "auto" : "none"
         n.style.zIndex = String(Math.round(z + depth))
-      }
-      if (logoRef.current) {
-        const k = Math.min(1, Math.max(0, cam / 900))
-        // Fades as the visitor moves in; it keeps its size and place (the same as the intro's).
-        logoRef.current.style.opacity = (1 - k).toFixed(3)
       }
       raf = requestAnimationFrame(frame)
     }
@@ -177,6 +176,35 @@ export function Space({ items, logo, intro }: { items: SpaceItem[]; logo: string
     }
   }, [placed])
 
+  // The wordmark greets each visit (opening or refreshing the page) and then fades away by
+  // itself, once: it never zooms and never comes back with scrolling, which moves only the
+  // products. On a first visit it waits for the loading screen to finish.
+  const [greet] = useState(() => !greeted)
+  useEffect(() => {
+    const el = logoRef.current
+    if (!el || !greet) return
+    greeted = true
+    const html = document.documentElement
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const fade = () => {
+      timer = setTimeout(() => el.setAttribute("data-gone", ""), 900)
+    }
+    if (!html.hasAttribute("data-preload")) {
+      fade()
+      return () => clearTimeout(timer)
+    }
+    const watch = new MutationObserver(() => {
+      if (html.hasAttribute("data-preload")) return
+      watch.disconnect()
+      fade()
+    })
+    watch.observe(html, { attributes: true, attributeFilter: ["data-preload"] })
+    return () => {
+      watch.disconnect()
+      clearTimeout(timer)
+    }
+  }, [greet])
+
   // Warm the next pictures so they're ready before they come close.
   useEffect(() => {
     for (const it of items) router.prefetch(`/products/${it.handle}`)
@@ -184,7 +212,7 @@ export function Space({ items, logo, intro }: { items: SpaceItem[]; logo: string
 
   return (
     <div ref={root} className="lp-space" aria-label="The collection, floating in space. Scroll to move through it.">
-      <div ref={logoRef} className="lp-space-logo">
+      <div ref={logoRef} className="lp-space-logo" data-gone={greet ? undefined : ""}>
         <Logo src={logo} className="max-h-[72px] w-auto max-w-[56vw]" wordmarkClass="lp-intro-word" />
         {/* Below the wordmark without moving it: the wordmark stays exactly where the intro had it. */}
         {(intro.title || intro.body) && (

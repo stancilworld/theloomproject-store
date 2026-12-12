@@ -434,7 +434,7 @@ body {
   }
   .lp-intro-word {
     display: block;
-    font-size: clamp(36px, 7.2vw, 96px);
+    font-size: clamp(32px, 5.6vw, 76px);
   }
   /* Shown while the next page loads after a click. */
   .lp-veil {
@@ -491,7 +491,10 @@ body {
     transform: translate(-50%, -50%);
     text-align: center;
     pointer-events: none;
-    will-change: opacity;
+    transition: opacity 900ms ease;
+  }
+  .lp-space-logo[data-gone] {
+    opacity: 0;
   }
 
   /* The Space / Grid switch at the bottom of the homepage: two equal boxes meeting exactly on
