@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { launch } from "@/lib/piece-flight"
 
 export type GridProduct = {
@@ -19,7 +19,7 @@ export type GridProduct = {
 
 // One square of the grid. Pointing at it turns the piece through its colours, like a
 // turntable; the caption keeps the name and price readable on every device.
-function Cell({ p, priority, compact }: { p: GridProduct; priority: boolean; compact: boolean }) {
+function Cell({ p, priority, compact, n }: { p: GridProduct; priority: boolean; compact: boolean; n: number }) {
   const [i, setI] = useState(0)
   const timer = useRef<ReturnType<typeof setInterval> | null>(null)
   const start = () => {
@@ -37,6 +37,8 @@ function Cell({ p, priority, compact }: { p: GridProduct; priority: boolean; com
     <Link
       href={`/products/${p.handle}`}
       className="lp-cell block"
+      // Its turn as the grid forms: squares follow one another, the first rows first.
+      style={{ "--d": `${Math.min(n, 15) * 55}ms` } as CSSProperties}
       data-cursor-title={p.title}
       data-cursor-sub={p.sub ?? undefined}
       onClick={(e) => {
@@ -79,9 +81,9 @@ function Cell({ p, priority, compact }: { p: GridProduct; priority: boolean; com
 // columns in a box (the side column of designer and exhibition pages).
 export function ProductGrid({ products, flush = false, compact = false }: { products: GridProduct[]; flush?: boolean; compact?: boolean }) {
   return (
-    <div className="lp-grid" data-compact={compact ? "" : undefined} style={flush ? { borderTop: 0 } : undefined}>
+    <div className="lp-grid" data-compact={compact ? "" : undefined} data-forming={compact ? undefined : ""} style={flush ? { borderTop: 0 } : undefined}>
       {products.map((p, n) => (
-        <Cell key={p.key} p={p} priority={!compact && n < 8} compact={compact} />
+        <Cell key={p.key} p={p} priority={!compact && n < 8} compact={compact} n={n} />
       ))}
     </div>
   )
