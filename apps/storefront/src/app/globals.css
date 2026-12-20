@@ -1067,3 +1067,194 @@ body {
     animation: none;
   }
 }
+
+/* ---------------------------------------------------------------- the homepage Grid */
+
+/* A printed catalogue page (components/loom/home-grid.tsx): soft grey, no lines, square
+   tiles 6px apart, tiny type against one huge heading. Group squares zig-zag down the page. */
+.lp-cat {
+  background: #efefee;
+  padding: 28px 6px 104px;
+}
+.lp-cat-title {
+  padding: 0 4px 22px;
+  font-size: clamp(40px, 12vw, 64px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: #1a1a1a;
+}
+@media (min-width: 640px) {
+  .lp-cat-title {
+    font-size: clamp(48px, 7vw, 110px);
+  }
+}
+.lp-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.lp-cat-piece,
+.lp-cat-group {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+}
+.lp-cat-piece {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e4e4e2;
+  color: #1a1a1a;
+  outline-offset: -2px;
+}
+.lp-cat-piece:focus-visible {
+  outline: 2px solid #1a1a1a;
+}
+.lp-cat-piece img {
+  max-width: 55%;
+  max-height: 60%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  transition: transform 400ms ease-out;
+}
+.lp-cat-label,
+.lp-cat-price {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  font-size: 10px;
+  line-height: 1.3;
+  transition: opacity 200ms ease;
+}
+.lp-cat-label {
+  top: 11px;
+  display: flex;
+  flex-direction: column;
+}
+.lp-cat-label-name {
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+.lp-cat-label-sub {
+  color: #555;
+}
+.lp-cat-price {
+  bottom: 11px;
+}
+
+/* Groups: phones and tablets show each as a short band across both columns. */
+.lp-cat-group {
+  grid-column: 1 / -1;
+  aspect-ratio: 2 / 0.6;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 14px;
+  color: #1a1a1a;
+}
+.lp-cat-all {
+  display: inline-block;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.lp-cat-name {
+  margin-top: 6px;
+  font-size: clamp(22px, 2.4vw, 34px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+.lp-cat-def {
+  align-self: end;
+  max-width: 85%;
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: #333;
+}
+@media (max-width: 639px) {
+  .lp-cat-group {
+    aspect-ratio: auto;
+    min-height: 128px;
+    grid-template-columns: 1fr;
+    align-content: space-between;
+  }
+  .lp-cat-def {
+    max-width: 92%;
+  }
+}
+
+/* Computers: four squares to a row, every square in its set place. */
+@media (min-width: 1024px) {
+  .lp-cat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .lp-cat-piece,
+  .lp-cat-group {
+    grid-row: var(--row);
+    grid-column: var(--col);
+  }
+  .lp-cat-group {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .lp-cat-def {
+    align-self: auto;
+  }
+}
+
+/* Captions appear on hover where there is a pointer and room; always shown otherwise. */
+@media (min-width: 1024px) and (hover: hover) {
+  .lp-cat-piece .lp-cat-label,
+  .lp-cat-piece .lp-cat-price {
+    opacity: 0;
+  }
+  .lp-cat-piece:hover .lp-cat-label,
+  .lp-cat-piece:hover .lp-cat-price,
+  .lp-cat-piece:focus-visible .lp-cat-label,
+  .lp-cat-piece:focus-visible .lp-cat-price {
+    opacity: 1;
+  }
+  .lp-cat-piece:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* The grid forming as it opens: the squares settle in one after another. */
+.lp-cat-piece,
+.lp-cat-group {
+  animation: lp-cat-in 620ms cubic-bezier(0.22, 0.8, 0.2, 1) var(--d, 0ms) backwards;
+}
+@keyframes lp-cat-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-cat-piece,
+  .lp-cat-group {
+    animation: none;
+  }
+  .lp-cat-piece img,
+  .lp-cat-label,
+  .lp-cat-price {
+    transition: none;
+  }
+  .lp-cat-piece:hover img {
+    transform: none;
+  }
+}

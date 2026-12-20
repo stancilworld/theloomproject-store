@@ -2,7 +2,8 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useState, useSyncExternalStore } from "react"
-import { type GridProduct, ProductGrid } from "./product-grid"
+import { HomeGrid } from "./home-grid"
+import type { GridProduct } from "./product-grid"
 import { Space, type SpaceItem } from "./space"
 
 type View = "space" | "grid"
@@ -59,8 +60,7 @@ export function HomeViews({
         <Space items={space} logo={logo} intro={intro} />
       ) : (
         <div className="pt-[var(--bar-h)]">
-          <h1 className="sr-only">The collection</h1>
-          <ProductGrid products={grid} />
+          <HomeGrid products={grid} />
           {footer}
           <div className="h-24" />
         </div>
