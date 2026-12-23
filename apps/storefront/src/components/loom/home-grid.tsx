@@ -55,7 +55,7 @@ const DESKTOP = [
 ].flat()
 
 type Group = (typeof GRID_GROUPS)[number]
-type Square = { kind: "group"; group: Group } | { kind: "piece"; p: GridProduct }
+type Square = { kind: "group"; group: Group } | { kind: "piece"; p: GridProduct; wide?: boolean }
 
 export function HomeGrid({ products }: { products: GridProduct[] }) {
   const byHandle = new Map(products.map((p) => [p.handle, p]))
@@ -65,10 +65,10 @@ export function HomeGrid({ products }: { products: GridProduct[] }) {
   const squares: Square[] = []
   for (const group of GRID_GROUPS) {
     squares.push({ kind: "group", group })
-    for (const h of group.pieces) {
-      const p = byHandle.get(h)
-      if (p) squares.push({ kind: "piece", p })
-    }
+    const found = group.pieces.map((h) => byHandle.get(h)).filter((p): p is GridProduct => !!p)
+    // Two to a row on tablets and phones: an odd last piece takes the whole row, so a group
+    // never ends with an empty square.
+    found.forEach((p, i) => squares.push({ kind: "piece", p, wide: found.length % 2 === 1 && i === found.length - 1 }))
   }
   for (const p of products) if (!listed.has(p.handle)) squares.push({ kind: "piece", p })
 
@@ -90,7 +90,7 @@ export function HomeGrid({ products }: { products: GridProduct[] }) {
         {squares.map((s, n) => {
           const i = slot(s, n)
           const place = { "--row": Math.floor(i / 4) + 1, "--col": (i % 4) + 1, "--d": `${Math.min(i, 15) * 45}ms` } as CSSProperties
-          return s.kind === "group" ? <GroupSquare key={`g-${s.group.key}`} group={s.group} style={place} /> : <PieceSquare key={s.p.key} p={s.p} priority={i < 8} style={place} />
+          return s.kind === "group" ? <GroupSquare key={`g-${s.group.key}`} group={s.group} style={place} /> : <PieceSquare key={s.p.key} p={s.p} priority={i < 8} style={place} wide={!!s.wide} />
         })}
       </div>
     </section>
@@ -111,12 +111,13 @@ function GroupSquare({ group, style }: { group: Group; style: CSSProperties }) {
   )
 }
 
-function PieceSquare({ p, priority, style }: { p: GridProduct; priority: boolean; style: CSSProperties }) {
+function PieceSquare({ p, priority, style, wide }: { p: GridProduct; priority: boolean; style: CSSProperties; wide: boolean }) {
   const alt = `${p.title}${p.subtitle ? `, ${p.subtitle}` : ""}`
   return (
     <Link
       href={`/products/${p.handle}`}
       className="lp-cat-piece"
+      data-wide={wide ? "" : undefined}
       style={style}
       onClick={(e) => {
         // The picture leaves its square and travels into the product page.

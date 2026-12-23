@@ -1,7 +1,7 @@
 "use client"
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { HomeGrid } from "./home-grid"
 import type { GridProduct } from "./product-grid"
 import { Scenes } from "./scenes"
@@ -48,6 +48,17 @@ export function HomeViews({
   const [chosen, setChosen] = useState<View | null>(null)
   const view: View = asked ?? chosen ?? saved ?? "space"
 
+  // The switch steps aside while the footer is in view, so it never covers its links.
+  const switchRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const foot = document.querySelector("footer")
+    const sw = switchRef.current
+    if (!foot || !sw) return
+    const io = new IntersectionObserver(([e]) => sw.toggleAttribute("data-away", e.isIntersecting), { rootMargin: "0px 0px -40px 0px" })
+    io.observe(foot)
+    return () => io.disconnect()
+  }, [view])
+
   const choose = (v: View) => {
     setChosen(v)
     try {
@@ -70,7 +81,7 @@ export function HomeViews({
           <div className="h-24" />
         </div>
       )}
-      <div className="lp-switch" role="group" aria-label="How to show the collection">
+      <div ref={switchRef} className="lp-switch" role="group" aria-label="How to show the collection">
         <button type="button" aria-pressed={view === "space"} onClick={() => choose("space")}>
           Space
         </button>

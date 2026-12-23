@@ -44,9 +44,10 @@ export function Footer({ nav }: { nav: SiteNavigation }) {
         {col(f.col1_title, f.col1_links)}
         {col(f.col2_title, f.col2_links)}
         {f.col3_links?.length ? col(f.col3_title ?? "", f.col3_links) : <div className="max-md:hidden" />}
-        <div>
-          <p className="caps text-black/45">Follow</p>
-          {socials.length ? (
+        {/* Follow appears once the admin has social links. */}
+        {socials.length > 0 && (
+          <div>
+            <p className="caps text-black/45">Follow</p>
             <ul className="mt-3 flex gap-2">
               {socials.map(({ key, label, Icon }) => (
                 <li key={key}>
@@ -56,10 +57,8 @@ export function Footer({ nav }: { nav: SiteNavigation }) {
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="mt-3 text-[12px] text-black/60">Add your social accounts in the admin under Website → Menu &amp; footer.</p>
-          )}
-        </div>
+          </div>
+        )}
       </div>
       <p className="border-t border-black px-[var(--edge)] py-3 text-[12px] font-medium uppercase tracking-[0.04em]">
         © <Year /> The Loom Project
