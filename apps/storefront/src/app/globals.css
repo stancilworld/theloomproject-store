@@ -1618,8 +1618,7 @@ body {
   background: #000;
 }
 
-/* Two columns once a detail is open (computers): pictures two by two on a pale grey-blue
-   field on the left, everything else on the right with the detail under its button. */
+/* Two columns once a detail is open (computers): pictures two by two on white on the left, everything else on the right with the detail under its button. */
 .lp-pp[data-split] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1628,7 +1627,8 @@ body {
   min-height: 100svh;
 }
 .lp-pp-left {
-  background: #eceff3;
+  /* White behind the grey pictures, so each reads as its own tile (as in the Grid and bag). */
+  background: #fff;
   padding: 10px var(--edge);
 }
 /* The pictures always fit the screen's height beside the details, however many there are:
