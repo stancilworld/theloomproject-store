@@ -1629,13 +1629,31 @@ body {
 }
 .lp-pp-left {
   background: #eceff3;
-  padding: 10px var(--edge) 40px;
+  padding: 10px var(--edge);
 }
+/* The pictures always fit the screen's height beside the details, however many there are:
+   four two by two, three as one tall and two stacked, two side by side, one alone. */
 .lp-pp[data-split] .lp-pp-pics {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: 16px;
   position: sticky;
   top: calc(var(--bar-h) + 10px);
+  height: calc(100svh - var(--bar-h) - 20px);
+}
+.lp-pp[data-split] .lp-pp-pic {
+  aspect-ratio: auto;
+  min-height: 0;
+}
+.lp-pp[data-split] .lp-pp-pics[data-count="3"] .lp-pp-pic:first-child {
+  grid-row: 1 / span 2;
+}
+.lp-pp[data-split] .lp-pp-pics[data-count="2"] .lp-pp-pic,
+.lp-pp[data-split] .lp-pp-pics[data-count="1"] .lp-pp-pic {
+  grid-row: 1 / span 2;
+}
+.lp-pp[data-split] .lp-pp-pics[data-count="1"] .lp-pp-pic {
+  grid-column: 1 / span 2;
 }
 .lp-pp-right {
   display: flex;
