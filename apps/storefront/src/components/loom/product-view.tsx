@@ -168,7 +168,7 @@ export function ProductView(p: ProductViewProps) {
 
   // The pieces of the page, laid out one way at first and another once a detail is open.
   const picsEl = (
-    <section className="lp-pp-pics" aria-label={`${p.product.title} pictures`}>
+    <section className="lp-pp-pics" data-count={Math.min(slides.length, 4)} aria-label={`${p.product.title} pictures`}>
       {slides.slice(0, 4).map((s, i) => (
         <figure key={s.url} className="lp-pp-pic" style={{ viewTransitionName: `lp-pp-pic-${i}` }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- product pictures, shown whole or filling the frame */}
