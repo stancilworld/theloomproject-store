@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react"
+import { flushSync } from "react-dom"
 import { NotifyMe } from "@/components/notify-me"
 import { SaleCountdown } from "@/components/sale-countdown"
 import { addToCart } from "@/lib/cart"
@@ -10,7 +11,6 @@ import { land } from "@/lib/piece-flight"
 import { notifyVariantSelected } from "@/lib/product-events"
 import { track } from "@/lib/tracking/engine"
 import type { Slide } from "./gallery"
-import { Panel } from "./panel"
 import { openBag } from "./shell"
 
 export type PVVariant = {
@@ -139,6 +139,21 @@ export function ProductView(p: ProductViewProps) {
   }
 
   const current = p.panels.find((x) => x.key === panel)
+  // Opening a detail turns the page into two columns on computers (and it stays so); the same
+  // button again closes the detail. The change is animated where the browser can.
+  const [split, setSplit] = useState(false)
+  const openPanel = (key: string) => {
+    const next = panel === key ? null : key
+    const wide = window.matchMedia("(min-width: 1024px)").matches
+    const change = () =>
+      flushSync(() => {
+        setPanel(next)
+        if (wide) setSplit(true)
+      })
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
+    if (wide && !split && doc.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) doc.startViewTransition(change)
+    else change()
+  }
   const buttons = SHOWN.map((k) => p.panels.find((x) => x.key === k)).filter((x): x is PVPanel => !!x)
 
   // A piece opened from the Grid flies into the first picture here (lib/piece-flight).
@@ -151,20 +166,21 @@ export function ProductView(p: ProductViewProps) {
   const hidden = p.colours.length - colours.length
   const name = `${p.product.title}${colour && p.colours.length > 1 ? ` ${colour}` : ""}`
 
-  return (
-    <div className="lp-pp">
-      {/* Four tall pictures; on phones they scroll sideways. */}
-      <section className="lp-pp-pics" aria-label={`${p.product.title} pictures`}>
-        {slides.slice(0, 4).map((s, i) => (
-          <figure key={s.url} className="lp-pp-pic">
-            {/* eslint-disable-next-line @next/next/no-img-element -- product pictures, shown whole or filling the frame */}
-            <img ref={i === 0 ? firstPic : undefined} src={s.url} alt={s.alt ?? ""} loading={i < 2 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} data-fit={fitOf(s.url, i)} />
-          </figure>
-        ))}
-      </section>
-
+  // The pieces of the page, laid out one way at first and another once a detail is open.
+  const picsEl = (
+    <section className="lp-pp-pics" aria-label={`${p.product.title} pictures`}>
+      {slides.slice(0, 4).map((s, i) => (
+        <figure key={s.url} className="lp-pp-pic" style={{ viewTransitionName: `lp-pp-pic-${i}` }}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- product pictures, shown whole or filling the frame */}
+          <img ref={i === 0 ? firstPic : undefined} src={s.url} alt={s.alt ?? ""} loading={i < 2 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} data-fit={fitOf(s.url, i)} />
+        </figure>
+      ))}
+    </section>
+  )
+  const coloursEl = (
+    <>
       {p.colours.length > 1 && (
-        <fieldset className="lp-pp-colours">
+        <fieldset className="lp-pp-colours" style={{ viewTransitionName: "lp-pp-colours" }}>
           <legend className="sr-only">Colour: {colour}</legend>
           {colours.map((c) => {
             const thumb = thumbOf(c.name)
@@ -191,65 +207,101 @@ export function ProductView(p: ProductViewProps) {
           )}
         </fieldset>
       )}
-
-      <div className="lp-pp-info lp-rise-in">
-        <h1 className="lp-pp-name">{name}</h1>
-        <p className="lp-pp-price">
-          {onSale && <span className="mr-2 text-black/45 line-through">{formatPrice(was, p.currency)}</span>}
-          {soldOut ? "Sold out" : formatPrice(price, p.currency)} <span className="text-black/70">({p.currency === "inr" ? "Taxes included" : "Import duties paid on delivery"})</span>
-        </p>
-        {(onSale && p.info.sale_ends_at) || p.info.in_carts ? (
-          <p className="mt-1 text-[13px] font-semibold text-love">
-            {p.info.in_carts ? `In ${p.info.in_carts}+ bags` : ""}
-            {onSale && p.info.sale_ends_at && (
-              <>
-                {p.info.in_carts ? " · " : ""}
-                <SaleCountdown endsAt={p.info.sale_ends_at} />
-              </>
-            )}
-          </p>
-        ) : null}
-
-        <div className="lp-pp-desc">{p.description}</div>
-
-        {p.materials.length > 1 && (
-          <fieldset className="mt-5 flex flex-wrap items-center gap-2">
-            <legend className="sr-only">Frame</legend>
-            {p.materials.map((m) => (
-              <button key={m} type="button" aria-pressed={m === material} onClick={() => setMaterial(m)} className="lp-pp-box aria-pressed:bg-black aria-pressed:text-white">
-                {m}
-              </button>
-            ))}
-          </fieldset>
-        )}
-
-        <div className="lp-pp-actions">
-          <div className="flex flex-wrap gap-2">
-            {buttons.map((x) => (
-              <button key={x.key} type="button" className="lp-pp-box" onClick={() => setPanel(x.key)} aria-haspopup="dialog">
-                {x.label}
-              </button>
-            ))}
-          </div>
-          {soldOut ? (
-            <div className="lp-pp-sold">
-              <p className="text-[14px] font-medium">This version is sold out.</p>
-              {p.info.back_in_stock && selected && <NotifyMe key={selected.id} variantId={selected.id} />}
-            </div>
-          ) : (
-            <button type="button" onClick={add} disabled={!selected || pending} className="lp-pp-add">
-              {pending ? "Adding…" : "Add to Bag"}
-            </button>
+    </>
+  )
+  const headEl = (
+    <div className="lp-pp-head" style={{ viewTransitionName: "lp-pp-head" }}>
+      <h1 className="lp-pp-name">{name}</h1>
+      <p className="lp-pp-price">
+        {onSale && <span className="mr-2 text-black/45 line-through">{formatPrice(was, p.currency)}</span>}
+        {soldOut ? "Sold out" : formatPrice(price, p.currency)} <span className="text-black/70">({p.currency === "inr" ? "Taxes included" : "Import duties paid on delivery"})</span>
+      </p>
+      {(onSale && p.info.sale_ends_at) || p.info.in_carts ? (
+        <p className="mt-1 text-[13px] font-semibold text-love">
+          {p.info.in_carts ? `In ${p.info.in_carts}+ bags` : ""}
+          {onSale && p.info.sale_ends_at && (
+            <>
+              {p.info.in_carts ? " · " : ""}
+              <SaleCountdown endsAt={p.info.sale_ends_at} />
+            </>
           )}
-        </div>
-        {error && <p className="mt-2 text-right text-[13px] text-love">{error}</p>}
-      </div>
+        </p>
+      ) : null}
 
-      {current && (
-        <Panel open onClose={() => setPanel(null)} title={current.title} slides={current.slides ?? slides} fit={current.fit ?? (current.slides ? "cover" : "contain")}>
-          {current.content}
-        </Panel>
+      <div className="lp-pp-desc">{p.description}</div>
+
+      {p.materials.length > 1 && (
+        <fieldset className="mt-5 flex flex-wrap items-center gap-2">
+          <legend className="sr-only">Frame</legend>
+          {p.materials.map((m) => (
+            <button key={m} type="button" aria-pressed={m === material} onClick={() => setMaterial(m)} className="lp-pp-box aria-pressed:bg-black aria-pressed:text-white">
+              {m}
+            </button>
+          ))}
+        </fieldset>
       )}
+    </div>
+  )
+  const buttonsEl = (
+    <div className="flex flex-wrap gap-2">
+      {buttons.map((x) => (
+        <button key={x.key} type="button" className="lp-pp-box lp-pp-tab" aria-pressed={panel === x.key} aria-expanded={panel === x.key} onClick={() => openPanel(x.key)}>
+          {x.label}
+        </button>
+      ))}
+    </div>
+  )
+  const addEl = (
+    <div className="lp-pp-buy" style={{ viewTransitionName: "lp-pp-buy" }}>
+      {soldOut ? (
+        <div className="lp-pp-sold">
+          <p className="text-[14px] font-medium">This version is sold out.</p>
+          {p.info.back_in_stock && selected && <NotifyMe key={selected.id} variantId={selected.id} />}
+        </div>
+      ) : (
+        <button type="button" onClick={add} disabled={!selected || pending} className="lp-pp-add">
+          {pending ? "Adding…" : "Add to Bag"}
+        </button>
+      )}
+      {error && <p className="mt-2 text-right text-[13px] text-love">{error}</p>}
+    </div>
+  )
+  const detailEl = current && (
+    <section className="lp-pp-detail" aria-live="polite">
+      <h2>{current.title}</h2>
+      <div className="lp-pp-detail-body">{current.content}</div>
+    </section>
+  )
+
+  // Two columns once a detail is open (computers): the pictures two by two on the left,
+  // everything else on the right with the detail under its button.
+  if (split) {
+    return (
+      <div className="lp-pp" data-split="">
+        <div className="lp-pp-left">{picsEl}</div>
+        <div className="lp-pp-right">
+          {headEl}
+          {coloursEl}
+          <div className="mt-6">{buttonsEl}</div>
+          {detailEl}
+          {addEl}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="lp-pp">
+      {picsEl}
+      {coloursEl}
+      <div className="lp-pp-info lp-rise-in">
+        {headEl}
+        <div className="lp-pp-actions">
+          {buttonsEl}
+          {addEl}
+        </div>
+        {detailEl}
+      </div>
     </div>
   )
 }

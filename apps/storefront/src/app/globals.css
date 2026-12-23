@@ -1617,3 +1617,63 @@ body {
 .lp-bag-checkout:hover {
   background: #000;
 }
+
+/* Two columns once a detail is open (computers): pictures two by two on a pale grey-blue
+   field on the left, everything else on the right with the detail under its button. */
+.lp-pp[data-split] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  max-width: none;
+  padding: var(--bar-h) 0 0;
+  min-height: 100svh;
+}
+.lp-pp-left {
+  background: #eceff3;
+  padding: 10px var(--edge) 40px;
+}
+.lp-pp[data-split] .lp-pp-pics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  position: sticky;
+  top: calc(var(--bar-h) + 10px);
+}
+.lp-pp-right {
+  display: flex;
+  flex-direction: column;
+  padding: 20px clamp(20px, 3vw, 48px) 60px;
+}
+.lp-pp[data-split] .lp-pp-colours {
+  margin-top: 26px;
+}
+.lp-pp[data-split] .lp-pp-swatch {
+  width: 80px;
+  height: 96px;
+}
+.lp-pp[data-split] .lp-pp-swatch img {
+  padding: 10px;
+}
+.lp-pp-tab[aria-pressed="true"] {
+  border-color: #f2382f;
+}
+.lp-pp-detail {
+  margin-top: 26px;
+  animation: lp-rise 420ms cubic-bezier(0.22, 0.8, 0.2, 1) both;
+}
+.lp-pp-detail h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.lp-pp-detail-body {
+  margin-top: 12px;
+  max-width: 620px;
+  font-size: 15px;
+}
+.lp-pp[data-split] .lp-pp-buy {
+  margin-top: auto;
+  padding-top: 32px;
+  align-self: flex-end;
+}
+::view-transition-group(*) {
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.2, 1);
+}
