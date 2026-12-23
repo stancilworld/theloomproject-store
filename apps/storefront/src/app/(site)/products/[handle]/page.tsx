@@ -245,18 +245,6 @@ async function Product({ params }: { params: Promise<{ handle: string }> }) {
           },
         }
       : {}),
-    ...(features.reviews.enabled && summary.count
-      ? {
-          aggregateRating: { "@type": "AggregateRating", ratingValue: summary.average, reviewCount: summary.count, bestRating: 5, worstRating: 1 },
-          review: reviews.slice(0, 10).map((rv) => ({
-            "@type": "Review",
-            reviewRating: { "@type": "Rating", ratingValue: rv.rating, bestRating: 5 },
-            author: { "@type": "Person", name: rv.name },
-            datePublished: rv.date.slice(0, 10),
-            reviewBody: rv.body,
-          })),
-        }
-      : {}),
   }
 
   return (
@@ -287,16 +275,6 @@ async function Product({ params }: { params: Promise<{ handle: string }> }) {
       {badgeOf(product.metadata, isOnSale(product)) && <span className="sr-only">{badgeOf(product.metadata, isOnSale(product))?.text}</span>}
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={breadcrumbJsonLd(crumbs)} />
-      {features.faq.enabled && faq.length > 0 && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={jsonLd({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: faq.map((x) => ({ "@type": "Question", name: x.q, acceptedAnswer: { "@type": "Answer", text: x.a } })),
-          })}
-        />
-      )}
     </>
   )
 }
