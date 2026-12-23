@@ -1,18 +1,15 @@
 "use client"
 
-import Link from "next/link"
-import { useEffect, useMemo, useState, useSyncExternalStore, useTransition } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react"
 import { NotifyMe } from "@/components/notify-me"
 import { SaleCountdown } from "@/components/sale-countdown"
 import { addToCart } from "@/lib/cart"
 import { notifyCartChanged } from "@/lib/cart-events"
-import { arrivalDate, formatArrival, indiaToday } from "@/lib/delivery-date"
 import { formatPrice } from "@/lib/format"
+import { land } from "@/lib/piece-flight"
 import { notifyVariantSelected } from "@/lib/product-events"
 import { track } from "@/lib/tracking/engine"
-import { type Slide, Gallery } from "./gallery"
-import { BackButton } from "./back-button"
-import { ArrowUpRight } from "./icons"
+import type { Slide } from "./gallery"
 import { Panel } from "./panel"
 import { openBag } from "./shell"
 
@@ -48,21 +45,19 @@ export type ProductViewProps = {
   panels: PVPanel[]
 }
 
-const noSubscribe = () => () => {}
+// The sections that open from the boxed buttons under the description, in this order.
+const SHOWN = ["details", "care", "delivery"]
+// How many colours show before the rest fold into a "+N" square.
+const COLOURS_SHOWN = 5
 
-// The product page: the pictures on the left (they change with the colour), and on the right
-// the name, maker, colours and materials, the description, rows that open the details, and
-// the Add to bag button that stays in view.
+// The product page: a row of four tall pictures across the page (the chosen colour's), the
+// colours as small squares under them, a line, then the name, price and description, boxed
+// buttons that open the details, and Add to Bag.
 export function ProductView(p: ProductViewProps) {
-  const today = useSyncExternalStore(
-    noSubscribe,
-    () => indiaToday(Date.now()),
-    () => null,
-  )
   const first = p.variants.find((v) => v.inStock) ?? p.variants[0]
   const [colour, setColour] = useState<string | null>(first?.colour ?? null)
   const [material, setMaterial] = useState<string | null>(first?.material ?? null)
-  const [qty, setQty] = useState(1)
+  const [allColours, setAllColours] = useState(false)
   const [panel, setPanel] = useState<string | null>(null)
   const [pending, start] = useTransition()
   const [error, setError] = useState("")
@@ -119,10 +114,8 @@ export function ProductView(p: ProductViewProps) {
   const price = selected?.price ?? null
   const was = selected?.was ?? null
   const onSale = price !== null && was !== null && price < was
-  const limit = selected?.maxQty ?? 1
-  const quantity = Math.min(qty, limit)
   const soldOut = !!selected && !selected.inStock
-  const days = (p.makeDays ?? p.info.dispatch_days) + p.info.transit_days
+  const quantity = 1
 
   const add = () => {
     if (!selected || soldOut) return
@@ -146,37 +139,67 @@ export function ProductView(p: ProductViewProps) {
   }
 
   const current = p.panels.find((x) => x.key === panel)
+  const buttons = SHOWN.map((k) => p.panels.find((x) => x.key === k)).filter((x): x is PVPanel => !!x)
+
+  // A piece opened from the Grid flies into the first picture here (lib/piece-flight).
+  const firstPic = useRef<HTMLImageElement>(null)
+  useLayoutEffect(() => {
+    if (firstPic.current) land(p.product.handle, firstPic.current)
+  }, [p.product.handle])
+
+  const colours = allColours || p.colours.length <= COLOURS_SHOWN ? p.colours : p.colours.slice(0, COLOURS_SHOWN - 1)
+  const hidden = p.colours.length - colours.length
+  const name = `${p.product.title}${colour && p.colours.length > 1 ? ` ${colour}` : ""}`
 
   return (
-    <div className="lp-split">
-      <section className="lp-split-media" aria-label="Pictures">
-        <BackButton fallback="/shop" />
-        <Gallery key={colour ?? "all"} slides={slides} label={`${p.product.title} pictures`} priority keyboard share={p.product.handle} />
+    <div className="lp-pp">
+      {/* Four tall pictures; on phones they scroll sideways. */}
+      <section className="lp-pp-pics" aria-label={`${p.product.title} pictures`}>
+        {slides.slice(0, 4).map((s, i) => (
+          <figure key={s.url} className="lp-pp-pic">
+            {/* eslint-disable-next-line @next/next/no-img-element -- product pictures, shown whole or filling the frame */}
+            <img ref={i === 0 ? firstPic : undefined} src={s.url} alt={s.alt ?? ""} loading={i < 2 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : undefined} data-fit={fitOf(s.url, i)} />
+          </figure>
+        ))}
       </section>
 
-      <aside className="lp-split-side lp-rise-in">
-        <h1 className="text-[34px] font-bold leading-[1.05] tracking-[-0.02em] lg:text-[40px]">{p.product.title}</h1>
-        <div className="mt-3 flex items-baseline justify-between gap-4">
-          <p className="caps">{p.product.subtitle}</p>
-          <p className="caps whitespace-nowrap">
-            {onSale && <span className="mr-2 font-medium text-black/45 line-through">{formatPrice(was, p.currency)}</span>}
-            {soldOut ? "Sold out" : formatPrice(price, p.currency)}
-          </p>
-        </div>
-        {(p.designer || p.year) && (
-          <div className="mt-2 flex items-baseline justify-between gap-4">
-            {p.designer ? (
-              <Link href={`/designers/${p.designer.handle}`} className="caps hover:underline">
-                {p.designer.name}
-              </Link>
-            ) : (
-              <span />
-            )}
-            {p.year && <span className="caps">{p.year}</span>}
-          </div>
-        )}
+      {p.colours.length > 1 && (
+        <fieldset className="lp-pp-colours">
+          <legend className="sr-only">Colour: {colour}</legend>
+          {colours.map((c) => {
+            const thumb = thumbOf(c.name)
+            const active = c.name === colour
+            return (
+              <button key={c.name} type="button" aria-label={c.name} aria-pressed={active} title={c.name} onClick={() => setColour(c.name)} className="lp-pp-swatch">
+                {thumb ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={thumb} alt="" />
+                ) : (
+                  <span style={{ background: c.hex ?? "#ddd" }} />
+                )}
+              </button>
+            )
+          })}
+          {hidden > 0 && (
+            <button type="button" className="lp-pp-swatch lp-pp-more" onClick={() => setAllColours(true)} aria-label={`Show ${hidden} more colours`}>
+              {thumbOf(p.colours[COLOURS_SHOWN - 1].name) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={thumbOf(p.colours[COLOURS_SHOWN - 1].name) ?? ""} alt="" />
+              )}
+              <span>+{hidden}</span>
+            </button>
+          )}
+        </fieldset>
+      )}
+
+      <div className="lp-pp-info lp-rise-in">
+        <h1 className="lp-pp-name">{name}</h1>
+        <p className="lp-pp-price">
+          {onSale && <span className="mr-2 text-black/45 line-through">{formatPrice(was, p.currency)}</span>}
+          {soldOut ? "Sold out" : formatPrice(price, p.currency)} <span className="text-black/70">({p.currency === "inr" ? "Taxes included" : "Import duties paid on delivery"})</span>
+        </p>
         {(onSale && p.info.sale_ends_at) || p.info.in_carts ? (
-          <p className="mt-2 text-[12px] font-semibold text-love">
+          <p className="mt-1 text-[13px] font-semibold text-love">
             {p.info.in_carts ? `In ${p.info.in_carts}+ bags` : ""}
             {onSale && p.info.sale_ends_at && (
               <>
@@ -187,117 +210,40 @@ export function ProductView(p: ProductViewProps) {
           </p>
         ) : null}
 
-        {p.colours.length > 0 && (
-          <fieldset className="mt-5 border-t border-black pt-4">
-            <legend className="caps float-left mb-3 w-full">
-              Colour: <span className="font-semibold normal-case tracking-normal">{colour}</span>
-            </legend>
-            <div className="clear-both flex flex-wrap gap-2">
-              {p.colours.map((c) => {
-                const thumb = thumbOf(c.name)
-                const active = c.name === colour
-                return (
-                  <button
-                    key={c.name}
-                    type="button"
-                    aria-label={c.name}
-                    aria-pressed={active}
-                    onClick={() => setColour(c.name)}
-                    className={`relative h-[58px] w-[58px] border bg-white ${active ? "border-black" : "border-transparent hover:border-black/40"}`}
-                  >
-                    {thumb ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={thumb} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-contain" />
-                    ) : (
-                      <span className="absolute inset-[18%]" style={{ background: c.hex ?? "#ddd" }} />
-                    )}
-                    {active && <span className="absolute -bottom-[5px] left-0 right-0 h-[2px] bg-black" />}
-                  </button>
-                )
-              })}
-            </div>
-          </fieldset>
-        )}
+        <div className="lp-pp-desc">{p.description}</div>
 
         {p.materials.length > 1 && (
-          <fieldset className="mt-5">
-            <legend className="caps mb-2">Frame</legend>
-            <div className="flex flex-wrap">
-              {p.materials.map((m, i) => (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={m === material}
-                  onClick={() => setMaterial(m)}
-                  className={`caps h-10 border border-black px-4 ${i > 0 ? "-ml-px" : ""} ${m === material ? "bg-black text-white" : "bg-white hover:bg-chalk"}`}
-                >
-                  {m}
-                </button>
-              ))}
-            </div>
+          <fieldset className="mt-5 flex flex-wrap items-center gap-2">
+            <legend className="sr-only">Frame</legend>
+            {p.materials.map((m) => (
+              <button key={m} type="button" aria-pressed={m === material} onClick={() => setMaterial(m)} className="lp-pp-box aria-pressed:bg-black aria-pressed:text-white">
+                {m}
+              </button>
+            ))}
           </fieldset>
         )}
-        {p.materials.length === 1 && <p className="caps mt-4 text-black/55">Frame: {p.materials[0]}</p>}
 
-        <div className="lp-prose product-desc mt-6 text-[13.5px]">{p.description}</div>
-
-        {p.panels.length > 0 && (
-          <div className="mt-7">
-            {p.panels.map((x) => (
-              <button key={x.key} type="button" className="lp-row" onClick={() => setPanel(x.key)} aria-haspopup="dialog">
+        <div className="lp-pp-actions">
+          <div className="flex flex-wrap gap-2">
+            {buttons.map((x) => (
+              <button key={x.key} type="button" className="lp-pp-box" onClick={() => setPanel(x.key)} aria-haspopup="dialog">
                 {x.label}
-                <ArrowUpRight />
               </button>
             ))}
           </div>
-        )}
-
-        <ul className="mt-5 space-y-1 text-[12px] text-black/65">
-          {p.leadTime && <li>{p.leadTime}</li>}
-          {today !== null && selected && !soldOut && p.currency === "inr" && (
-            <li>
-              Arrives by <span className="font-semibold text-black">{formatArrival(arrivalDate(today, days))}</span> if you order today
-            </li>
-          )}
-          {p.info.dispatch_from && <li>Made and dispatched from {p.info.dispatch_from}</li>}
-          <li>{p.taxNote}</li>
-        </ul>
-
-        {/* The buy box stays in view at the bottom of the column. */}
-        <div className="sticky bottom-0 z-10 -mx-[var(--edge)] mt-8 border-t border-black bg-white px-[var(--edge)] pb-[var(--edge)] pt-4">
           {soldOut ? (
-            <>
-              <p className="caps">This version is sold out.</p>
+            <div className="lp-pp-sold">
+              <p className="text-[14px] font-medium">This version is sold out.</p>
               {p.info.back_in_stock && selected && <NotifyMe key={selected.id} variantId={selected.id} />}
-            </>
-          ) : (
-            <div className="flex gap-2">
-              {limit > 1 && (
-                <label className="relative">
-                  <span className="sr-only">Quantity</span>
-                  <select value={quantity} onChange={(e) => setQty(Number(e.target.value))} className="h-[52px] w-[72px] appearance-none border border-black bg-white pl-4 text-[15px] font-semibold">
-                    {Array.from({ length: limit }, (_, i) => i + 1).map((n) => (
-                      <option key={n} value={n}>
-                        {n}
-                      </option>
-                    ))}
-                  </select>
-                  <span aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px]">
-                    ▼
-                  </span>
-                </label>
-              )}
-              <button type="button" onClick={add} disabled={!selected || pending} className="btn btn-solid h-[52px] flex-1 disabled:opacity-60">
-                {pending ? "Adding…" : `Add to bag${price !== null ? ` — ${formatPrice(price * quantity, p.currency)}` : ""}`}
-              </button>
             </div>
+          ) : (
+            <button type="button" onClick={add} disabled={!selected || pending} className="lp-pp-add">
+              {pending ? "Adding…" : "Add to Bag"}
+            </button>
           )}
-          {error && <p className="mt-2 text-[13px] text-love">{error}</p>}
-          <Link href={`/contact?about=${encodeURIComponent(p.product.title)}`} className="caps mt-3 inline-block underline underline-offset-4">
-            Ask about this piece
-          </Link>
         </div>
-      </aside>
+        {error && <p className="mt-2 text-right text-[13px] text-love">{error}</p>}
+      </div>
 
       {current && (
         <Panel open onClose={() => setPanel(null)} title={current.title} slides={current.slides ?? slides} fit={current.fit ?? (current.slides ? "cover" : "contain")}>
@@ -306,4 +252,11 @@ export function ProductView(p: ProductViewProps) {
       )}
     </div>
   )
+}
+
+// The first picture is the piece on its own, shown whole on grey. Photographs after it (JPEG)
+// fill their frame; cut-outs (PNG, WebP) are shown whole.
+function fitOf(url: string, i: number): "contain" | "cover" {
+  if (i === 0) return "contain"
+  return /\.jpe?g(\?|$)/i.test(url) ? "cover" : "contain"
 }
