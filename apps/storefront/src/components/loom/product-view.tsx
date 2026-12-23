@@ -302,6 +302,7 @@ export function ProductView(p: ProductViewProps) {
         </div>
         {detailEl}
       </div>
+      <div className="lp-pp-dock">{addEl}</div>
     </div>
   )
 }

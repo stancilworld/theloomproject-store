@@ -506,7 +506,7 @@ body {
     bottom: var(--edge);
     transform: translateX(-50%);
     display: grid;
-    grid-template-columns: repeat(3, 88px);
+    grid-template-columns: repeat(2, 88px);
     gap: 1px;
     padding: 1px;
     background: #1a1a1a;
@@ -1050,7 +1050,7 @@ body {
   pointer-events: none;
 }
 .lp-rise-in {
-  animation: lp-rise 560ms cubic-bezier(0.22, 0.8, 0.2, 1) 220ms both;
+  animation: lp-rise 560ms cubic-bezier(0.22, 0.8, 0.2, 1) 220ms backwards;
 }
 @keyframes lp-rise {
   from {
@@ -1728,20 +1728,28 @@ body {
   }
 }
 
-/* Product page on phones: Add to Bag stays at the foot of the screen. */
+/* Product page on phones: Add to Bag rides along the foot of the screen while you scroll, and
+   at the end of the page settles in its place under the details, so it never hides any of
+   them. (Sticky to the page itself; the copy beside the buttons is for wider screens.) */
+.lp-pp-dock {
+  display: none;
+}
 @media (max-width: 639px) {
-  .lp-pp:not([data-split]) .lp-pp-buy {
-    position: fixed;
+  .lp-pp-dock {
+    display: block;
+    position: sticky;
     z-index: 40;
-    left: 0;
-    right: 0;
     bottom: 0;
+    margin: 20px calc(var(--edge) * -1) 0;
     padding: 10px var(--edge) calc(10px + env(safe-area-inset-bottom));
     background: #fff;
     box-shadow: 0 -1px 0 rgba(26, 26, 26, 0.12);
   }
+  .lp-pp:not([data-split]) .lp-pp-actions .lp-pp-buy {
+    display: none;
+  }
   .lp-pp:not([data-split]) {
-    padding-bottom: 140px;
+    padding-bottom: 0;
   }
 }
 

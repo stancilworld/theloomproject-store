@@ -5,10 +5,9 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { HomeGrid } from "./home-grid"
 import type { GridProduct } from "./product-grid"
 import { Scenes } from "./scenes"
-import { Space, type SpaceItem } from "./space"
 
-type View = "space" | "scenes" | "grid"
-const VIEWS: View[] = ["space", "scenes", "grid"]
+type View = "scenes" | "grid"
+const VIEWS: View[] = ["scenes", "grid"]
 const KEY = "loom_home_view"
 
 const noSubscribe = () => () => {}
@@ -22,22 +21,10 @@ const savedView = (): View | null => {
   }
 }
 
-// The homepage: the collection floating in Space, one piece at a time in Scenes, or laid
-// out in the Grid. The switch at the
-// bottom changes between them; the choice is remembered on this device.
-export function HomeViews({
-  space,
-  grid,
-  logo,
-  intro,
-  footer,
-}: {
-  space: SpaceItem[]
-  grid: GridProduct[]
-  logo: string | null
-  intro: { title: string | null; body: string | null }
-  footer: React.ReactNode
-}) {
+// The homepage: the collection one piece at a time in Scenes, or laid out in the Grid. The
+// switch at the bottom changes between them; the choice is remembered on this device (an
+// old choice of Space, no longer offered, opens Scenes).
+export function HomeViews({ grid, footer }: { grid: GridProduct[]; footer: React.ReactNode }) {
   const params = useSearchParams()
   const router = useRouter()
   const pathname = usePathname()
@@ -46,7 +33,7 @@ export function HomeViews({
   // The last choice on this device (or the Grid for people who prefer less motion).
   const saved = useSyncExternalStore(noSubscribe, savedView, () => null)
   const [chosen, setChosen] = useState<View | null>(null)
-  const view: View = asked ?? chosen ?? saved ?? "space"
+  const view: View = asked ?? chosen ?? saved ?? "scenes"
 
   // The switch steps aside while the footer is in view, so it never covers its links.
   const switchRef = useRef<HTMLDivElement>(null)
@@ -70,9 +57,7 @@ export function HomeViews({
 
   return (
     <>
-      {view === "space" ? (
-        <Space items={space} logo={logo} intro={intro} />
-      ) : view === "scenes" ? (
+      {view === "scenes" ? (
         <Scenes products={grid} />
       ) : (
         <div className="pt-[var(--bar-h)]">
@@ -82,9 +67,6 @@ export function HomeViews({
         </div>
       )}
       <div ref={switchRef} className="lp-switch" role="group" aria-label="How to show the collection">
-        <button type="button" aria-pressed={view === "space"} onClick={() => choose("space")}>
-          Space
-        </button>
         <button type="button" aria-pressed={view === "scenes"} onClick={() => choose("scenes")}>
           Scenes
         </button>
