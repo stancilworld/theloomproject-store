@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react"
 import { flushSync } from "react-dom"
 import { NotifyMe } from "@/components/notify-me"
 import { SaleCountdown } from "@/components/sale-countdown"
@@ -141,7 +141,11 @@ export function ProductView(p: ProductViewProps) {
   const current = p.panels.find((x) => x.key === panel)
   // Opening a detail turns the page into two columns on computers (and it stays so); the same
   // button again closes the detail. The change is animated where the browser can.
-  const [split, setSplit] = useState(false)
+  const [opened, setSplit] = useState(false)
+  // Two columns only while the screen is wide enough; narrowing the window (or turning a
+  // tablet) goes back to one column with the detail under the buttons.
+  const roomy = useSyncExternalStore(watchWide, isWide, () => false)
+  const split = opened && roomy
   const openPanel = (key: string) => {
     const next = panel === key ? null : key
     const wide = window.matchMedia("(min-width: 1024px)").matches
@@ -305,6 +309,14 @@ export function ProductView(p: ProductViewProps) {
       <div className="lp-pp-dock">{addEl}</div>
     </div>
   )
+}
+
+const WIDE = "(min-width: 1024px)"
+const isWide = () => window.matchMedia(WIDE).matches
+const watchWide = (change: () => void) => {
+  const m = window.matchMedia(WIDE)
+  m.addEventListener("change", change)
+  return () => m.removeEventListener("change", change)
 }
 
 // The first picture is the piece on its own, shown whole on grey. Photographs after it (JPEG)
