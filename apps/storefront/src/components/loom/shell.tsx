@@ -164,57 +164,58 @@ function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     })
   const currency = bag?.currency ?? "inr"
   return (
-    <aside
-      aria-label="Bag"
-      aria-hidden={!open}
-      className={`fixed inset-y-0 right-0 z-[66] flex w-full max-w-[var(--side-w)] flex-col border-l border-black bg-white transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] max-lg:max-w-[440px] ${
-        open ? "translate-x-0" : "pointer-events-none translate-x-full"
-      }`}
-    >
-      <div className="flex h-[var(--bar-top)] shrink-0 items-center justify-between border-b border-black/15 px-[var(--edge)]">
-        <p className="text-[20px] font-semibold tracking-[-0.01em]">Bag{bag?.count ? ` (${bag.count})` : ""}</p>
-        <button type="button" onClick={onClose} className="lp-square" aria-label="Close the bag">
+    <aside aria-label="Bag" aria-hidden={!open} className="lp-bag" data-open={open ? "" : undefined}>
+      <div className="lp-bag-top">
+        <Link href="/cart" onClick={onClose} className="hover:underline hover:underline-offset-4" title="See the whole bag">
+          Bag
+        </Link>
+        <button type="button" onClick={onClose} className="lp-bag-x" aria-label="Close the bag">
           <CloseIcon size={18} />
         </button>
       </div>
-      <div className={`min-h-0 flex-1 overflow-y-auto ${pending ? "opacity-60" : ""}`}>
+      <div className={`lp-bag-list ${pending ? "opacity-60" : ""}`}>
         {!bag ? (
-          <p className="p-[var(--edge)] text-black/50">…</p>
+          <p className="text-black/50">…</p>
         ) : bag.items.length === 0 ? (
-          <div className="p-[var(--edge)]">
-            <p className="text-[15px]">Your bag is empty.</p>
-            <Link href="/shop" onClick={onClose} className="btn btn-solid mt-5">
+          <div>
+            <p className="text-[14px]">Your bag is empty.</p>
+            <Link href="/shop" onClick={onClose} className="mt-3 inline-block text-[13px] underline underline-offset-4">
               See the collection
             </Link>
           </div>
         ) : (
           <ul>
             {bag.items.map((l) => (
-              <li key={l.id} className="flex gap-4 border-b border-black px-[var(--edge)] py-4">
-                <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="relative h-[88px] w-[88px] shrink-0 border border-black bg-white">
+              <li key={l.id} className="lp-bag-line">
+                <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="lp-bag-thumb">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {l.thumbnail && <img src={l.thumbnail} alt="" className="absolute inset-[6%] h-[88%] w-[88%] object-contain" />}
+                  {l.thumbnail && <img src={l.thumbnail} alt="" />}
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <div className="flex items-start justify-between gap-3">
-                    <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="text-[16px] font-bold uppercase leading-tight">
-                      {l.title}
-                    </Link>
-                    <span className="caps shrink-0">{formatPrice(l.total, currency)}</span>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <Link href={l.handle ? `/products/${l.handle}` : "/shop"} onClick={onClose} className="block hover:underline hover:underline-offset-4">
+                        {l.title}
+                      </Link>
+                      {l.variant && <p className="text-black/55">{l.variant}</p>}
+                      <p>{formatPrice(l.unit, currency)}</p>
+                      {!l.selected && <p className="text-black/55">Saved for later (not in this order)</p>}
+                    </div>
+                    <span className="shrink-0">{formatPrice(l.total, currency)}</span>
                   </div>
-                  {l.variant && <p className="mt-0.5 text-[12px] text-black/60">{l.variant}</p>}
-                  {!l.selected && <p className="mt-0.5 text-[12px] text-black/60">Saved for later (not in this order)</p>}
                   <div className="mt-auto flex items-center justify-between pt-3">
-                    <div className="flex h-8 items-center border border-black">
-                      <button type="button" aria-label="One less" className="h-full w-8" onClick={() => change(() => updateLine(l.id, l.quantity - 1))}>
+                    <div className="flex items-center">
+                      <button type="button" aria-label="One less" className="lp-bag-step" onClick={() => change(() => updateLine(l.id, l.quantity - 1))}>
                         −
                       </button>
-                      <span className="w-7 text-center text-[13px] font-semibold">{l.quantity}</span>
-                      <button type="button" aria-label="One more" className="h-full w-8" onClick={() => change(() => updateLine(l.id, l.quantity + 1))}>
+                      <span className="w-7 text-center" aria-label={`Quantity ${l.quantity}`}>
+                        {l.quantity}
+                      </span>
+                      <button type="button" aria-label="One more" className="lp-bag-step" onClick={() => change(() => updateLine(l.id, l.quantity + 1))}>
                         +
                       </button>
                     </div>
-                    <button type="button" className="caps underline underline-offset-4" onClick={() => change(() => removeLine(l.id))}>
+                    <button type="button" className="hover:underline hover:underline-offset-4" onClick={() => change(() => removeLine(l.id))}>
                       Remove
                     </button>
                   </div>
@@ -225,20 +226,17 @@ function BagPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
         )}
       </div>
       {bag && bag.items.length > 0 && (
-        <div className="shrink-0 border-t border-black px-[var(--edge)] py-5">
-          <div className="flex items-baseline justify-between">
-            <span className="caps">Subtotal</span>
-            <span className="text-[20px] font-bold">{formatPrice(bag.item_total, currency)}</span>
+        <div className="lp-bag-foot">
+          <div className="flex items-baseline justify-between text-[14px]">
+            <span>Estimated total</span>
+            <span>{formatPrice(bag.item_total, currency)}</span>
           </div>
-          <p className="mt-1 text-[12px] text-black/60">{currency === "inr" ? "GST included. Free delivery across India." : "Shipping is added at checkout. Import duties are paid on delivery."}</p>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <Link href="/cart" onClick={onClose} className="btn btn-outline">
-              View bag
-            </Link>
-            <Link href="/checkout" onClick={onClose} className="btn btn-solid">
-              Checkout
-            </Link>
-          </div>
+          <p className="mt-3 text-[12px] text-black/60">
+            {currency === "inr" ? "Taxes included. Free delivery across India." : "Shipping calculated at checkout. Import duties are paid on delivery."}
+          </p>
+          <Link href="/checkout" onClick={onClose} className="lp-bag-checkout">
+            Check out
+          </Link>
         </div>
       )}
     </aside>
@@ -417,7 +415,7 @@ export function Shell(props: ShellProps) {
   return (
     <>
       <Preloader logo={props.logo} />
-      <div className="lp-blur" data-open={anything ? "" : undefined} onClick={() => (setDrop(null), setBagOpen(false))} aria-hidden="true" />
+      <div className="lp-blur" data-open={anything ? "" : undefined} data-tint={bagOpen ? "" : undefined} onClick={() => (setDrop(null), setBagOpen(false))} aria-hidden="true" />
       <header className="lp-header" data-scrolled={scrolled || drop ? "" : undefined} style={drop ? { zIndex: 62 } : undefined}>
         <div className="lp-header-row">
           <div className="flex items-center gap-5">

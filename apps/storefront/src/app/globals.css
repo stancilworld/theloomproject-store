@@ -1505,3 +1505,115 @@ body {
     text-align: left;
   }
 }
+
+/* ---------------------------------------------------------------- the bag panel */
+
+/* The bag slides in over the right half; the page behind takes a flat blue-grey tint. Small
+   plain type, no lines between pieces, one black Check out button at the foot. */
+.lp-blur[data-tint] {
+  background: rgba(158, 171, 190, 0.55);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.lp-bag {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 66;
+  display: flex;
+  flex-direction: column;
+  width: min(50vw, 640px);
+  background: #fff;
+  font-size: 13px;
+  line-height: 1.45;
+  transform: translateX(100%);
+  pointer-events: none;
+  transition: transform 340ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.lp-bag[data-open] {
+  transform: none;
+  pointer-events: auto;
+}
+@media (max-width: 1023px) {
+  .lp-bag {
+    width: min(100vw, 520px);
+  }
+}
+@media (max-width: 639px) {
+  .lp-bag {
+    width: 100vw;
+  }
+}
+.lp-bag-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 10px 20px;
+}
+.lp-bag-x {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  margin-right: -6px;
+}
+.lp-bag-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 20px 24px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+}
+.lp-bag-line {
+  display: flex;
+  gap: 14px;
+  padding-bottom: 16px;
+}
+.lp-bag-thumb {
+  position: relative;
+  flex: none;
+  width: 82px;
+  height: 102px;
+  background: #efefee;
+}
+.lp-bag-thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 8px;
+}
+.lp-bag-step {
+  display: inline-flex;
+  width: 22px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+.lp-bag-step:first-child {
+  margin-left: -6px;
+}
+.lp-bag-foot {
+  flex: none;
+  padding: 14px 20px 24px;
+}
+.lp-bag-checkout {
+  display: flex;
+  height: 34px;
+  margin-top: 16px;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background-color 150ms;
+}
+.lp-bag-checkout:hover {
+  background: #000;
+}
